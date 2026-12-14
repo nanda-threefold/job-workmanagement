@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Draft Email Tracking</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f4f7fb;color:#17324f}
+main{max-width:1500px;margin:24px auto;padding:0 18px 40px}
+.panel{background:#fff;border-radius:10px;padding:20px;margin:16px 0;box-shadow:0 2px 12px #0000000c}
+h2{margin:0 0 8px}.muted{color:#64748b;font-size:13px}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:1050px;font-size:13px}
+th{background:#eaf0f7;color:#173b67;text-align:left;padding:12px 10px;white-space:nowrap}
+td{padding:11px 10px;border-bottom:1px solid #e5eaf0;vertical-align:middle}
+tr:hover td{background:#f9fbfd}
+input[type=date],textarea{border:1px solid #cbd5e1;border-radius:5px;padding:8px;font:inherit;width:100%;min-width:140px}
+textarea{min-width:210px;min-height:40px;resize:vertical}
+.check-cell{text-align:center}.check-cell input{width:18px;height:18px;cursor:pointer}
+.save{border:0;border-radius:5px;background:#173b67;color:#fff;padding:9px 14px;font-weight:700;cursor:pointer}
+.save:hover{background:#102d50}.jobid{font-weight:700;color:#173b67}
+.status{display:inline-block;border-radius:14px;padding:4px 9px;font-size:11px;font-weight:700}
+.sent{background:#e4f5e9;color:#176b3a}.pending{background:#fff2d9;color:#986000}
+.flash{padding:10px 13px;border-radius:6px;margin:10px 0;background:#e7f5ec;color:#176b3a}
+.search-panel{display:flex;gap:12px;align-items:end;flex-wrap:wrap;background:#f4f7fb;border:1px solid #d5e1f0;border-radius:8px;padding:13px;margin:14px 0 18px}
+.search-field{flex:1;min-width:240px}.search-field label{display:block;font-size:12px;font-weight:700;margin-bottom:6px;color:#173b67}.search-field input{width:100%;border:1px solid #cbd5e1;border-radius:7px;padding:11px 12px;font:inherit;background:#fff}.clear-search{border:0;border-radius:7px;background:#173b67;color:#fff;padding:11px 16px;font-weight:700;cursor:pointer}.search-count{font-size:12px;color:#64748b;min-width:110px}
+@media(max-width:700px){main{padding:0 9px 25px}.panel{padding:12px}}
+</style>
+</head>
+<body>
+{% include '_shared_app_chrome.html' %}
+<main>
+<p><a href="{{ url_for('dashboard') }}">← Dashboard</a></p>
+<section class="panel">
+<h2>Draft Email Tracking</h2>
+<p class="muted">Admin and Partner can track whether the draft financial statements / report email has been sent for each job. Jobs are separated into Draft Sent and Draft Sent Pending lists. Sent date and comments are optional.</p>
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for category, message in messages %}<div class="flash">{{ message }}</div>{% endfor %}
+{% endwith %}
+
+<div class="summary" style="display:flex;gap:12px;flex-wrap:wrap;margin:16px 0">
+  <div style="background:#e4f5e9;color:#176b3a;padding:12px 18px;border-radius:8px;font-weight:700">Draft Sent: {{ sent_jobs|length }}</div>
+  <div style="background:#fff2d9;color:#986000;padding:12px 18px;border-radius:8px;font-weight:700">Draft Sent Pending: {{ pending_jobs|length }}</div>
+</div>
+
+<div class="search-panel">
+  <div class="search-field">
+    <label for="draftJobSearch">Search by Job ID or Job Name</label>
+    <input id="draftJobSearch" type="search" placeholder="Enter job ID or job name..." autocomplete="off">
+  </div>
+  <span class="search-count" id="draftSearchCount" aria-live="polite">Showing all jobs</span>
+  <button type="button" class="clear-search" id="clearDraftSearch">Clear search</button>
+</div>
+
+<h3>Draft Sent</h3>
+<p class="muted">Jobs for which the draft email has been marked as sent.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Job ID</th><th>Job Name</th><th>Contact Person</th><th>Contact Email</th><th>Year End</th><th>Engagement Type</th><th>Draft Email Sent?</th><th>Date Sent (optional)</th><th>Comments (optional)</th><th>Action</th></tr></thead>
+<tbody>
+{% for j in sent_jobs %}
+<tr class="draft-job-row">
+<td class="jobid">
+<form id="sent-draft-form-{{ loop.index }}" method="post" action="{{ url_for('draft_tracking') }}"></form>
+<input form="sent-draft-form-{{ loop.index }}" type="hidden" name="job_id" value="{{ j[0] }}">
+{{ j[0] }}</td>
+<td>{{ j[1] }}</td><td>{{ j[9] or '-' }}</td><td>{{ j[10] or '-' }}</td><td>{{ j[2] or '-' }}</td><td>{{ j[3] or '-' }}</td>
+<td class="check-cell"><label><input form="sent-draft-form-{{ loop.index }}" type="checkbox" name="draft_sent" checked> <span class="status sent">Sent</span></label></td>
+<td><input form="sent-draft-form-{{ loop.index }}" type="date" name="sent_date" value="{{ j[5].strftime('%Y-%m-%d') if j[5] else '' }}"></td>
+<td><textarea form="sent-draft-form-{{ loop.index }}" name="comments" placeholder="Optional comments">{{ j[6] or '' }}</textarea></td>
+<td><button class="save" type="submit" form="sent-draft-form-{{ loop.index }}">Save</button></td>
+</tr>
+{% else %}
+<tr><td colspan="10" style="text-align:center;padding:25px">No draft emails have been marked as sent.</td></tr>
+{% endfor %}
+<tr class="draft-no-results" hidden><td colspan="10" style="text-align:center;padding:18px;color:#64748b">No matching jobs found in Draft Sent.</td></tr>
+</tbody></table></div>
+
+<h3 style="margin-top:28px">Draft Sent Pending</h3>
+<p class="muted">Jobs for which the draft email has not yet been marked as sent.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Job ID</th><th>Job Name</th><th>Contact Person</th><th>Contact Email</th><th>Year End</th><th>Engagement Type</th><th>Draft Email Sent?</th><th>Date Sent (optional)</th><th>Comments (optional)</th><th>Action</th></tr></thead>
+<tbody>
+{% for j in pending_jobs %}
+<tr class="draft-job-row">
+<td class="jobid">
+<form id="pending-draft-form-{{ loop.index }}" method="post" action="{{ url_for('draft_tracking') }}"></form>
+<input form="pending-draft-form-{{ loop.index }}" type="hidden" name="job_id" value="{{ j[0] }}">
+{{ j[0] }}</td>
+<td>{{ j[1] }}</td><td>{{ j[9] or '-' }}</td><td>{{ j[10] or '-' }}</td><td>{{ j[2] or '-' }}</td><td>{{ j[3] or '-' }}</td>
+<td class="check-cell"><label><input form="pending-draft-form-{{ loop.index }}" type="checkbox" name="draft_sent"> <span class="status pending">Not sent</span></label></td>
+<td><input form="pending-draft-form-{{ loop.index }}" type="date" name="sent_date" value="{{ j[5].strftime('%Y-%m-%d') if j[5] else '' }}"></td>
+<td><textarea form="pending-draft-form-{{ loop.index }}" name="comments" placeholder="Optional comments">{{ j[6] or '' }}</textarea></td>
+<td><button class="save" type="submit" form="pending-draft-form-{{ loop.index }}">Save</button></td>
+</tr>
+{% else %}
+<tr><td colspan="10" style="text-align:center;padding:25px">All jobs have been marked as draft sent.</td></tr>
+{% endfor %}
+<tr class="draft-no-results" hidden><td colspan="10" style="text-align:center;padding:18px;color:#64748b">No matching jobs found in Draft Sent Pending.</td></tr>
+</tbody></table></div>
+
+<p class="muted" style="margin-top:18px">Last updated by and timestamp are recorded automatically when you save a job's draft status. To move a job between lists, change its checkbox and click Save.</p>
+</section>
+</main>
+<script>
+(function () {
+  const search = document.getElementById('draftJobSearch');
+  const clear = document.getElementById('clearDraftSearch');
+  const count = document.getElementById('draftSearchCount');
+  if (!search) return;
+
+  function applyDraftSearch() {
+    const term = search.value.trim().toLocaleLowerCase();
+    let visible = 0;
+    let total = 0;
+    document.querySelectorAll('tbody').forEach(function (tbody) {
+      const rows = Array.from(tbody.querySelectorAll('tr.draft-job-row'));
+      let sectionVisible = 0;
+      rows.forEach(function (row) {
+        total += 1;
+        const jobId = row.querySelector('td.jobid')?.innerText || '';
+        const jobName = row.cells[1]?.innerText || '';
+        const match = !term || (jobId + ' ' + jobName).toLocaleLowerCase().includes(term);
+        row.hidden = !match;
+        if (match) { visible += 1; sectionVisible += 1; }
+      });
+      const noResults = tbody.querySelector('tr.draft-no-results');
+      if (noResults) noResults.hidden = !(term && rows.length > 0 && sectionVisible === 0);
+    });
+    count.textContent = term ? ('Showing ' + visible + ' of ' + total + ' jobs') : ('Showing all ' + total + ' jobs');
+  }
+
+  search.addEventListener('input', applyDraftSearch);
+  clear.addEventListener('click', function () { search.value = ''; applyDraftSearch(); search.focus(); });
+  applyDraftSearch();
+})();
+</script>
+</body></html>

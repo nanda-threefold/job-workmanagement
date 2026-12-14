@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edit Job - {{ job[0] }}</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f4f6f9;color:#111}.header{background:#173b67;color:#fff;padding:14px 24px;display:flex;justify-content:space-between;align-items:center;gap:20px}.header-title{margin:0;font-size:23px;font-weight:700}.header-user{display:flex;align-items:center;gap:18px}.logged-in{font-size:13px;font-weight:600}.logout{color:#fff;text-decoration:none;border:1px solid #fff;border-radius:4px;padding:7px 14px;font-size:13px}.navbar{background:#fff;border-bottom:1px solid #d8d8d8;padding:0 24px}.nav-container{display:flex;align-items:center;gap:30px;min-height:46px;flex-wrap:wrap}.nav-container a{text-decoration:none;color:#173b67;font-size:13px;font-weight:700}.container{max-width:1100px;margin:25px auto;padding:0 18px 50px}.card{background:#fff;border-radius:10px;padding:25px;box-shadow:0 4px 18px rgba(0,0,0,.06)}h2{color:#173b67;margin-top:0}.note{background:#f5f8fc;border-left:4px solid #173b67;padding:12px;margin-bottom:20px;color:#555;font-size:13px}.error{background:#fde8e8;color:#b00020;border-left:4px solid #b00020;padding:10px 12px;border-radius:5px;margin-bottom:18px;font-size:13px}.form-row{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}.group label{display:block;font-size:13px;font-weight:700;color:#333;margin-bottom:6px}.group input,.group select,.group textarea{width:100%;border:1px solid #c8c8c8;border-radius:5px;padding:10px;font-size:13px;background:#fff}.group textarea{min-height:100px;resize:vertical;font-family:Arial,sans-serif}.readonly{background:#f1f1f1!important}.buttons{margin-top:20px;display:flex;gap:10px}.btn{border:0;border-radius:5px;padding:10px 18px;font-weight:700;cursor:pointer;text-decoration:none;font-size:13px}.save{background:#173b67;color:#fff}.cancel{background:#e9edf2;color:#173b67}@media(max-width:700px){.form-row{grid-template-columns:1fr}.header{flex-direction:column;align-items:flex-start}.header-user{width:100%;justify-content:space-between}.container{padding:0 10px 30px}}
+</style>
+
+<style>
+/* ============================================================
+   GLOBAL WORKFLOW MANAGEMENT HEADER
+   Shown on every logged-in page
+   ============================================================ */
+.global-workflow-header {
+    background: #17365d;
+    color: #ffffff;
+    min-height: 64px;
+    padding: 14px 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    box-sizing: border-box;
+    width: 100%;
+}
+
+.global-workflow-title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: .3px;
+    white-space: nowrap;
+}
+
+.global-workflow-user-area {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 18px;
+    min-width: 0;
+}
+
+.global-workflow-user {
+    font-size: 14px;
+    font-weight: 600;
+    text-align: right;
+    line-height: 1.4;
+}
+
+.global-workflow-logout {
+    display: inline-block;
+    color: #ffffff;
+    background: transparent;
+    text-decoration: none;
+    border: 1px solid #ffffff;
+    border-radius: 5px;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: all .2s ease;
+}
+
+.global-workflow-logout:hover {
+    background: #ffffff;
+    color: #17365d;
+}
+
+/* Existing page-specific headers are replaced by the common header. */
+body > .header {
+    display: none !important;
+}
+
+body > .topbar {
+    display: none !important;
+}
+
+@media (max-width: 700px) {
+    .global-workflow-header {
+        padding: 12px 16px;
+        flex-wrap: wrap;
+    }
+
+    .global-workflow-title {
+        font-size: 19px;
+    }
+
+    .global-workflow-user-area {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .global-workflow-user {
+        text-align: left;
+        font-size: 12px;
+    }
+}
+</style>
+
+
+<style id="responsive-workflow-ui">
+:root{--wm-navy:#173b67;--wm-navy-dark:#102d50;--wm-bg:#f3f6fb;--wm-border:#dce4ef;--wm-text:#172b45;--wm-muted:#64748b;--wm-radius:14px}
+html{scroll-behavior:smooth} body{font-family:Inter,Segoe UI,Arial,sans-serif!important;background:var(--wm-bg)!important;color:var(--wm-text)}
+.global-workflow-header{background:linear-gradient(115deg,#102d50,#1d4c7e)!important;padding:14px clamp(16px,3vw,36px)!important;min-height:68px;box-shadow:0 3px 14px rgba(15,39,68,.14)}
+.navbar,.nav{background:#fff!important;border-bottom:1px solid var(--wm-border);box-shadow:0 2px 9px rgba(20,45,75,.04);padding:8px clamp(12px,2vw,28px)!important;position:relative;z-index:5}
+.nav-container,.nav{display:flex;align-items:center;gap:8px!important;flex-wrap:wrap}
+.nav-container a,.nav a{display:inline-flex;align-items:center;min-height:38px;padding:8px 12px;margin:0!important;border-radius:9px;color:var(--wm-navy)!important;font-weight:650;white-space:nowrap;transition:background .18s ease,color .18s ease}
+.nav-container a:hover,.nav a:hover{background:#eaf1f9;color:var(--wm-navy-dark)!important}
+.page-container,.container{width:min(100% - 32px,1440px)!important;max-width:1440px!important;margin:clamp(16px,3vw,34px) auto!important;padding:0!important}
+.form-card,.box,.card,.content-card{border:1px solid #e7edf5;border-radius:var(--wm-radius)!important;box-shadow:0 8px 28px rgba(20,45,75,.07)!important;padding:clamp(18px,2.5vw,30px)!important}
+input,select,textarea{border:1px solid #cbd6e4!important;border-radius:9px!important;min-height:40px;max-width:100%;transition:border-color .18s,box-shadow .18s}
+input:focus,select:focus,textarea:focus{outline:none!important;border-color:#477bb2!important;box-shadow:0 0 0 3px rgba(71,123,178,.14)!important}
+button,.btn,.create-button{border-radius:9px!important;transition:transform .15s,box-shadow .15s,background .15s}
+button:hover,.btn:hover,.create-button:hover{box-shadow:0 4px 12px rgba(23,59,103,.16);transform:translateY(-1px)}
+.table-container{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch} table{min-width:760px;border-collapse:separate!important;border-spacing:0} th{position:sticky;top:0;z-index:1} td,th{padding:11px 12px!important}
+@media(max-width:760px){.global-workflow-header{align-items:flex-start;flex-direction:column;gap:10px}.global-workflow-title{white-space:normal;font-size:19px}.global-workflow-user-area{width:100%;justify-content:space-between}.navbar,.nav{flex-wrap:nowrap!important;overflow-x:auto;white-space:nowrap;scrollbar-width:thin}.nav-container{flex-wrap:nowrap!important;overflow-x:auto;white-space:nowrap;width:100%;padding:4px 0}.nav-container a,.nav a{flex:0 0 auto}.page-container,.container{width:calc(100% - 24px)!important;margin:14px auto!important}.form-row{grid-template-columns:1fr!important;gap:12px!important}.form-card,.box{padding:16px!important}.form-group{min-width:0}.table-container{margin-left:-4px;margin-right:-4px}}
+@media(min-width:761px) and (max-width:1100px){.page-container,.container{width:calc(100% - 40px)!important}.nav-container{gap:4px!important}.nav-container a,.nav a{padding:7px 9px;font-size:13px}}
+</style>
+
+<style>
+
+/* Modern responsive workflow-management UI layer */
+:root{--wm-navy:#173b67;--wm-navy-deep:#102d50;--wm-blue:#2563eb;--wm-bg:#f3f6fb;--wm-surface:#fff;--wm-text:#243449;--wm-muted:#64748b;--wm-border:#dbe3ee;--wm-radius:14px;--wm-shadow:0 8px 24px rgba(15,35,60,.065)}
+html{scroll-behavior:smooth}body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif!important;background:var(--wm-bg)!important;color:var(--wm-text)!important;line-height:1.48;-webkit-font-smoothing:antialiased;max-width:100%;overflow-x:hidden}
+header,.header,.topbar,.top{background:linear-gradient(115deg,var(--wm-navy-deep),var(--wm-navy))!important;color:#fff!important}
+header,.header{min-height:64px;gap:16px;flex-wrap:wrap}
+header h1,.header h1,.header h2,.header-title,.top h2{letter-spacing:-.02em}
+.nav,.navbar,.nav-container{background:#fff!important;border-color:var(--wm-border)!important;box-shadow:0 2px 8px rgba(15,35,60,.035);max-width:100%;}
+.nav,.nav-container{display:flex;align-items:center;gap:8px 12px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:thin;scrollbar-color:#9aaec5 #edf2f7;-webkit-overflow-scrolling:touch}
+.nav a,.nav-container a{display:inline-flex;align-items:center;min-height:38px;padding:8px 12px!important;margin:0!important;border-radius:9px;color:var(--wm-navy)!important;font-weight:650;text-decoration:none;transition:background .18s ease,color .18s ease;white-space:nowrap}
+.nav a:hover,.nav-container a:hover{background:#edf4ff;color:var(--wm-blue)!important}
+.page-container,.container,.wrap,main{width:min(100% - 32px,1560px);max-width:1560px;margin:22px auto!important;padding-left:0!important;padding-right:0!important}
+.card,.panel,.form-card,.login-container,.box{background:var(--wm-surface)!important;border:1px solid #e7edf5;border-radius:var(--wm-radius)!important;box-shadow:var(--wm-shadow)!important}
+.card,.panel,.form-card{padding:clamp(16px,2vw,24px)!important}
+h1,h2,h3,.page-title{color:var(--wm-navy);letter-spacing:-.02em}
+p,.muted,.subtitle{color:var(--wm-muted)}
+input:not([type=checkbox]):not([type=radio]),select,textarea{max-width:100%;min-height:40px;border:1px solid #cbd7e5!important;border-radius:9px!important;background:#fff;color:#1e293b;padding:9px 12px;outline:none;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{border-color:#6b9be8!important;box-shadow:0 0 0 3px rgba(37,99,235,.12)!important}
+button,.btn,input[type=submit]{border:0!important;border-radius:9px!important;background:var(--wm-navy)!important;color:#fff!important;padding:10px 16px!important;font-weight:650;cursor:pointer;transition:transform .15s,background .15s,box-shadow .15s;box-shadow:0 2px 5px rgba(23,59,103,.12)}
+button:hover,.btn:hover,input[type=submit]:hover{background:var(--wm-navy-deep)!important;transform:translateY(-1px);box-shadow:0 5px 12px rgba(23,59,103,.16)}
+table{border-collapse:separate!important;border-spacing:0;width:100%;font-size:13.5px}th{background:var(--wm-navy)!important;color:#fff!important;font-weight:650;white-space:nowrap}th,td{padding:11px 12px!important;border-bottom:1px solid var(--wm-border)!important;vertical-align:middle}tbody tr:nth-child(even){background:#f8fafd}tbody tr:hover{background:#f0f6ff}
+.scroll,.table-scroll,.table-responsive,.table-container{max-width:100%;overflow:auto!important;border-radius:10px;scrollbar-width:thin;scrollbar-color:#93a7bf #edf2f7;-webkit-overflow-scrolling:touch}.scroll::-webkit-scrollbar,.table-scroll::-webkit-scrollbar,.table-responsive::-webkit-scrollbar,.table-container::-webkit-scrollbar,.nav::-webkit-scrollbar,.nav-container::-webkit-scrollbar{height:9px;width:9px}.scroll::-webkit-scrollbar-track,.table-scroll::-webkit-scrollbar-track,.table-responsive::-webkit-scrollbar-track,.table-container::-webkit-scrollbar-track,.nav::-webkit-scrollbar-track,.nav-container::-webkit-scrollbar-track{background:#edf2f7;border-radius:99px}.scroll::-webkit-scrollbar-thumb,.table-scroll::-webkit-scrollbar-thumb,.table-responsive::-webkit-scrollbar-thumb,.table-container::-webkit-scrollbar-thumb,.nav::-webkit-scrollbar-thumb,.nav-container::-webkit-scrollbar-thumb{background:#93a7bf;border-radius:99px;border:2px solid #edf2f7}.scroll table,.table-scroll table,.table-responsive table,.table-container table{min-width:850px}
+.grid,.form-row,.form-grid{min-width:0}.grid>*{min-width:0}.field{min-width:0}.metric,.stat-card{border:1px solid #e7edf5!important;border-radius:12px!important;box-shadow:0 4px 14px rgba(15,35,60,.04)}
+.tag,.badge{border-radius:999px!important;padding:4px 10px!important;font-weight:650}
+a{transition:color .15s ease}
+@media(max-width:900px){.page-container,.container,.wrap,main{width:calc(100% - 28px)!important;margin:16px auto!important}.grid{grid-template-columns:1fr!important}.form-row{grid-template-columns:1fr!important}.header,.topbar{padding:14px 18px!important}.nav,.navbar{padding-left:12px!important;padding-right:12px!important}}
+@media(max-width:600px){.page-container,.container,.wrap,main{width:calc(100% - 20px)!important;margin:12px auto!important}.card,.panel,.form-card,.box{padding:14px!important;border-radius:12px!important}.header,.topbar{align-items:flex-start!important}.header h1,.header h2,.header-title,.top h2{font-size:18px!important}.nav,.nav-container{gap:4px!important}.nav a,.nav-container a{font-size:12px!important;padding:7px 9px!important}.grid,.form-row,.form-grid{grid-template-columns:minmax(0,1fr)!important}button,.btn,input[type=submit]{min-height:40px}table{font-size:12px}th,td{padding:9px 10px!important}.login-container{width:calc(100% - 28px)!important;padding:24px!important}}
+
+</style>
+
+<style id="wm-header-contrast-and-hover-fix">
+/* Header contrast and accessible hover states */
+.global-workflow-header{background:linear-gradient(115deg,#102d50 0%,#1d4c7e 100%) !important;color:#ffffff !important;min-height:68px;padding:14px clamp(16px,3vw,36px) !important;display:flex;align-items:center;justify-content:space-between;gap:18px;box-sizing:border-box;width:100%;}
+.global-workflow-header .global-workflow-title,.global-workflow-header h1,.global-workflow-header h2{color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;opacity:1 !important;font-weight:750 !important;letter-spacing:.01em;text-shadow:0 1px 1px rgba(0,0,0,.12);margin:0 !important;}
+.global-workflow-header .global-workflow-user-area,.global-workflow-header .global-workflow-user{color:#ffffff !important;}
+.global-workflow-header .global-workflow-logout{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:8px 16px;border:1px solid rgba(255,255,255,.8);border-radius:9px;color:#ffffff !important;background:rgba(255,255,255,.08);font-weight:700;text-decoration:none;transition:background .18s ease,color .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease;}
+.global-workflow-header .global-workflow-logout:hover{background:#ffffff !important;color:#173b67 !important;border-color:#ffffff;transform:translateY(-1px);box-shadow:0 5px 14px rgba(0,0,0,.18);}
+.nav a,.nav-container a,.navbar a{transition:background-color .18s ease,color .18s ease,box-shadow .18s ease,transform .18s ease !important;}
+.nav a:hover,.nav-container a:hover,.navbar a:hover{background:#e5efff !important;color:#1d4ed8 !important;box-shadow:inset 0 0 0 1px rgba(37,99,235,.12);}
+button,.btn,.small-btn,.create-button,input[type=submit],a.button{transition:background-color .18s ease,color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease !important;}
+button:hover,.btn:hover,.small-btn:hover,.create-button:hover,input[type=submit]:hover,a.button:hover{background:#2563eb !important;color:#ffffff !important;border-color:#2563eb !important;box-shadow:0 5px 13px rgba(37,99,235,.22) !important;transform:translateY(-1px);}
+button:focus-visible,.btn:focus-visible,.small-btn:focus-visible,.create-button:focus-visible,input[type=submit]:focus-visible,a.button:focus-visible,.nav a:focus-visible,.nav-container a:focus-visible{outline:3px solid rgba(59,130,246,.38) !important;outline-offset:2px;}
+button:active,.btn:active,.small-btn:active,.create-button:active,input[type=submit]:active{transform:translateY(0);}
+@media(max-width:760px){.global-workflow-header{align-items:flex-start;flex-direction:column;gap:10px}.global-workflow-header .global-workflow-title{font-size:19px;line-height:1.25}.global-workflow-header .global-workflow-user-area{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}}
+@media(prefers-reduced-motion:reduce){.global-workflow-header *,button,.btn,.small-btn,.create-button,.nav a{transition:none !important;}}
+</style>
+
+
+<style id="workflow-global-header-and-action-polish">
+/* Consistent, high-contrast header across all authenticated pages and roles. */
+.global-workflow-header {
+  background: linear-gradient(115deg,#102d50 0%,#1d4c7e 100%) !important;
+  color:#fff !important; display:flex !important; align-items:center !important;
+  justify-content:space-between !important; gap:18px !important;
+  min-height:68px !important; padding:14px clamp(16px,3vw,36px) !important;
+  width:100% !important; box-sizing:border-box !important;
+}
+.global-workflow-header .global-workflow-title,
+.global-workflow-header h1.global-workflow-title,
+.global-workflow-header .global-workflow-title-wrap,
+.global-workflow-header .global-workflow-subtitle {
+  color:#fff !important; -webkit-text-fill-color:#fff !important;
+  opacity:1 !important; text-shadow:0 1px 2px rgba(0,0,0,.22) !important;
+}
+.global-workflow-header .global-workflow-title {
+  font-size:clamp(19px,2vw,24px) !important; font-weight:800 !important;
+  line-height:1.25 !important; letter-spacing:.02em !important; margin:0 !important;
+}
+.global-workflow-header .global-workflow-user-area {
+  display:flex !important; align-items:center !important; justify-content:flex-end !important;
+  gap:14px !important; min-width:0 !important;
+}
+.global-workflow-header .global-workflow-user,
+.global-workflow-header .global-workflow-user-info,
+.global-workflow-header .global-workflow-user-info strong,
+.global-workflow-header .global-workflow-user-info span,
+.global-workflow-header .user-label,
+.global-workflow-header .user-username {
+  color:#fff !important; -webkit-text-fill-color:#fff !important;
+  opacity:1 !important; font-size:13px !important; font-weight:650 !important;
+  line-height:1.45 !important; text-align:right !important;
+}
+.global-workflow-header .global-workflow-user-info strong {font-weight:800 !important;}
+.global-workflow-header .global-workflow-logout {
+  display:inline-flex !important; align-items:center !important; justify-content:center !important;
+  min-height:40px !important; padding:8px 17px !important; border:1px solid #fff !important;
+  border-radius:9px !important; color:#fff !important; -webkit-text-fill-color:#fff !important;
+  background:rgba(255,255,255,.08) !important; text-decoration:none !important;
+  font-size:13px !important; font-weight:750 !important; white-space:nowrap !important;
+  transition:background .18s ease,color .18s ease,box-shadow .18s ease,transform .18s ease !important;
+}
+.global-workflow-header .global-workflow-logout:hover,
+.global-workflow-header .global-workflow-logout:focus-visible {
+  background:#fff !important; color:#173b67 !important; -webkit-text-fill-color:#173b67 !important;
+  box-shadow:0 5px 14px rgba(0,0,0,.2) !important; transform:translateY(-1px) !important;
+}
+/* One predictable hover treatment for navigation and action controls. */
+.nav a,.nav-container a,.navbar a,.btn,.btn-edit,button,input[type=submit],a.button {
+  transition:background-color .18s ease,color .18s ease,border-color .18s ease,
+             box-shadow .18s ease,transform .18s ease !important;
+}
+.nav a:hover,.nav-container a:hover,.navbar a:hover {
+  background:#e5efff !important; color:#1d4ed8 !important;
+  box-shadow:inset 0 0 0 1px rgba(37,99,235,.14) !important;
+}
+button:hover,.btn:hover,.btn-edit:hover,input[type=submit]:hover,a.button:hover {
+  background:#2563eb !important; color:#fff !important; border-color:#2563eb !important;
+  box-shadow:0 5px 13px rgba(37,99,235,.22) !important; transform:translateY(-1px) !important;
+}
+.btn-danger:hover,.btn-delete-user:hover,
+button[style*="#a32626"]:hover,button[style*="red"]:hover {
+  background:#991b1b !important; color:#fff !important; border-color:#991b1b !important;
+  box-shadow:0 5px 13px rgba(153,27,27,.2) !important;
+}
+button:focus-visible,.btn:focus-visible,.btn-edit:focus-visible,
+.nav a:focus-visible,.nav-container a:focus-visible,.global-workflow-logout:focus-visible {
+  outline:3px solid rgba(59,130,246,.42) !important; outline-offset:2px !important;
+}
+.btn-delete-user {background:#b42332 !important;color:#fff !important;margin-left:5px;}
+@media(max-width:760px){
+ .global-workflow-header{align-items:flex-start !important;flex-direction:column !important;gap:10px !important;}
+ .global-workflow-header .global-workflow-user-area{width:100% !important;justify-content:space-between !important;flex-wrap:wrap !important;}
+ .global-workflow-header .global-workflow-user,.global-workflow-header .global-workflow-user-info{text-align:left !important;}
+}
+@media(prefers-reduced-motion:reduce){.global-workflow-header *,button,.btn,.btn-edit,.nav a{transition:none !important;}}
+
+/* Unified application layout polish */
+:root { --wm-navy:#173b67; --wm-blue:#24588a; --wm-border:#d8e1ec; --wm-text:#263445; --wm-muted:#64748b; --wm-bg:#f3f6fa; --wm-focus:rgba(36,88,138,.16); }
+html { scroll-behavior:smooth; }
+body { color:var(--wm-text) !important; background:var(--wm-bg) !important; }
+button, input, select, textarea { font:inherit; }
+label { display:block; color:#263b53; font-weight:650; line-height:1.35; margin-bottom:7px; }
+input:not([type=checkbox]):not([type=radio]):not([type=submit]),
+select, textarea {
+  display:block; width:100%; max-width:100%; min-width:0; min-height:42px;
+  padding:10px 12px; border:1px solid #cbd6e2; border-radius:8px;
+  background:#fff; color:#243447; line-height:1.35; box-shadow:0 1px 2px rgba(15,23,42,.025);
+  transition:border-color .15s ease, box-shadow .15s ease;
+}
+textarea { min-height:96px; resize:vertical; }
+input:focus, select:focus, textarea:focus {
+  outline:none; border-color:#3978b7; box-shadow:0 0 0 3px var(--wm-focus);
+}
+input::placeholder, textarea::placeholder { color:#94a3b8; opacity:1; }
+input[type=checkbox], input[type=radio] { accent-color:var(--wm-blue); }
+.form-row, .form-grid, .details-grid, .info-grid {
+  display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px 20px;
+  align-items:start; width:100%;
+}
+.form-group, .group, .field, .filter-group, .filter-field { min-width:0; width:100%; }
+.form-group label, .group label, .field label, .filter-group label, .filter-field label { margin-bottom:7px; }
+.form-group small, .group small, .field small, .help-text { display:block; margin-top:5px; color:var(--wm-muted); line-height:1.45; }
+.grid { display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px 18px; align-items:end; }
+.filters { display:grid !important; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px 18px; align-items:end; }
+.filter-group { display:flex; flex-direction:column; gap:0; }
+button, .btn, input[type=submit], input[type=button] {
+  min-height:40px; border-radius:8px; font-weight:650; cursor:pointer;
+  transition:background .15s ease, box-shadow .15s ease, transform .15s ease;
+}
+button:hover, .btn:hover, input[type=submit]:hover, input[type=button]:hover {
+  filter:brightness(1.08); box-shadow:0 3px 9px rgba(23,59,103,.16);
+}
+.card, .form-card, .panel, .container > .card, .page-container > .card {
+  border:1px solid #e3eaf2; border-radius:12px; box-shadow:0 5px 20px rgba(15,35,60,.055);
+}
+.page-container, .container, main { min-width:0; }
+.table-wrap, .table-responsive, .jobs-table-scroll, .table-container, .report-table-wrap {
+  max-width:100%; overflow-x:auto; overscroll-behavior-x:contain; border-radius:8px;
+}
+table { border-collapse:separate; border-spacing:0; }
+th { white-space:nowrap; }
+td { vertical-align:middle; }
+.header, .top { box-shadow:0 2px 9px rgba(15,35,60,.12); }
+.navbar, .nav { box-shadow:0 1px 3px rgba(15,35,60,.035); }
+a { text-underline-offset:3px; }
+@media (max-width:900px) {
+  .grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+  .form-row, .form-grid, .details-grid, .info-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+  .page-container, .container, main { padding-left:14px !important; padding-right:14px !important; }
+}
+@media (max-width:620px) {
+  .grid, .form-row, .form-grid, .details-grid, .info-grid, .filters {
+    grid-template-columns:minmax(0,1fr) !important;
+  }
+  .header, .top { padding:14px 16px !important; }
+  .navbar, .nav { padding-left:14px !important; padding-right:14px !important; }
+  .form-card, .card, .panel { padding:16px !important; }
+  button, .btn { max-width:100%; }
+}
+
+
+/* Uniform 2-field / 3-field form rows across the application */
+.form-row, .form-grid, .details-grid, .info-grid {
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  gap:18px 20px !important;
+  align-items:start !important;
+}
+.form-row:has(> .group:nth-child(3)):not(:has(> .group:nth-child(4))),
+.form-row:has(> .form-group:nth-child(3)):not(:has(> .form-group:nth-child(4))),
+.form-grid:has(> .form-group:nth-child(3)):not(:has(> .form-group:nth-child(4))) {
+  grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+}
+.form-row > .group, .form-row > .form-group,
+.form-grid > .group, .form-grid > .form-group {
+  width:100% !important; min-width:0 !important; margin:0 !important;
+}
+.form-row input, .form-row select, .form-row textarea,
+.form-grid input, .form-grid select, .form-grid textarea {
+  width:100% !important; min-width:0 !important; max-width:100% !important;
+}
+.form-row > .group:empty, .form-row > .form-group:empty { display:none !important; }
+@media (max-width:900px) {
+  .form-row:has(> .group:nth-child(3)):not(:has(> .group:nth-child(4))),
+  .form-row:has(> .form-group:nth-child(3)):not(:has(> .form-group:nth-child(4))),
+  .form-grid:has(> .form-group:nth-child(3)):not(:has(> .form-group:nth-child(4))) {
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  }
+}
+@media (max-width:620px) {
+  .form-row, .form-grid, .details-grid, .info-grid {
+    grid-template-columns:minmax(0,1fr) !important;
+  }
+}
+
+
+/* Field-wise alignment only — preserve each page's existing navigation and menu design */
+:root{--wm-field-border:#cbd7e4;--wm-field-text:#26384d;--wm-field-muted:#65758a}
+.form-row,.form-grid,.details-grid,.info-grid,.filters,.grid,.client-info,.stats-grid,.metrics-grid{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  column-gap:18px!important;row-gap:16px!important;align-items:start!important;width:100%;min-width:0
+}
+/* Two-field rows remain balanced as two equal columns; three-field rows use three equal columns. */
+.form-row:not(:has(> :nth-child(3))),
+.details-grid:not(:has(> :nth-child(3))),
+.info-grid:not(:has(> :nth-child(3))){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.form-row:has(> :only-child){grid-template-columns:minmax(0,1fr)!important}
+.form-row>*,.form-grid>*,.details-grid>*,.info-grid>*,.filters>*,.grid>*,.client-info>*,.stats-grid>*,.metrics-grid>*{min-width:0!important;width:100%;max-width:100%}
+.form-row label,.form-grid label,.filters label,.grid label{display:block;margin:0 0 7px;font-weight:650;line-height:1.35;color:#30445d}
+.form-row input:not([type=checkbox]):not([type=radio]),.form-row select,.form-row textarea,
+.form-grid input:not([type=checkbox]):not([type=radio]),.form-grid select,.form-grid textarea,
+.filters input:not([type=checkbox]):not([type=radio]),.filters select,.filters textarea,
+.grid input:not([type=checkbox]):not([type=radio]),.grid select,.grid textarea{
+  display:block;width:100%!important;max-width:100%;min-width:0;min-height:42px;
+  box-sizing:border-box;padding:10px 12px;border:1px solid var(--wm-field-border);
+  border-radius:8px;background:#fff;color:var(--wm-field-text);font:inherit
+}
+.form-row textarea,.form-grid textarea{min-height:100px;resize:vertical}
+.form-row input:focus,.form-row select:focus,.form-row textarea:focus,
+.form-grid input:focus,.form-grid select:focus,.form-grid textarea:focus,
+.filters input:focus,.filters select:focus,.grid input:focus,.grid select:focus{
+  outline:none;border-color:#4d86bd;box-shadow:0 0 0 3px rgba(77,134,189,.14)
+}
+.form-row small,.form-grid small,.filters small,.help-text{display:block;margin-top:5px;color:var(--wm-field-muted);line-height:1.45}
+.form-row h2,.form-row h3,.form-grid h2,.form-grid h3,.filters h2,.filters h3,.grid h2,.grid h3{grid-column:1/-1}
+fieldset,.roles-box,.role-box,.description-group,.full-width,.form-section-full{grid-column:1/-1;min-width:0}
+textarea,.description-field{max-width:100%}
+.card,.box,.panel,.form-card{min-width:0}
+table{max-width:100%}
+@media(min-width:621px) and (max-width:950px){
+ .form-row,.form-grid,.details-grid,.info-grid,.filters,.grid,.client-info,.stats-grid,.metrics-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .form-row:not(:has(> :nth-child(3))){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:620px){
+ .form-row,.form-grid,.details-grid,.info-grid,.filters,.grid,.client-info,.stats-grid,.metrics-grid{grid-template-columns:minmax(0,1fr)!important;gap:13px!important}
+ .form-row>*:not(:has(textarea)),.form-grid>*{grid-column:auto}
+ fieldset,.roles-box,.role-box,.description-group,.full-width,.form-section-full{grid-column:1/-1}
+}
+
+</style>
+
+</head>
+<body>
+{% include '_shared_app_chrome.html' %}
+
+
+<!-- ============================================================
+     COMMON WORKFLOW MANAGEMENT HEADER
+     ============================================================ -->
+<div class="global-workflow-header">
+    <h1 class="global-workflow-title">WORKFLOW MANAGEMENT</h1>
+
+    <div class="global-workflow-user-area">
+        <div class="global-workflow-user">
+            Logged in as:
+            {{ session.get('full_name', session.get('username', 'User')) }}
+            {% if session.get('username') %}
+                ({{ session.get('username') }})
+            {% endif %}
+        </div>
+
+        <a href="{{ url_for('logout') }}" class="global-workflow-logout">
+            Logout
+        </a>
+    </div>
+</div>
+
+<div class="header"><h1 class="header-title">Workflow Management System</h1><div class="header-user"><div class="logged-in">Logged in as: {{ session.get('full_name', session.get('username','User')) }}{% if session.get('username') %} ({{ session.get('username') }}){% endif %}</div><a class="logout" href="{{ url_for('logout') }}">Logout</a></div></div>
+<div class="navbar"><div class="nav-container"><a href="{{ url_for('dashboard') }}">Dashboard</a><a href="{{ url_for('my_jobs') }}">My Jobs</a><a href="{{ url_for('all_jobs') }}">All Jobs</a><a href="{{ url_for('create_job') }}">Create Job</a><a href="{{ url_for('upload_jobs') }}">Bulk Job Upload</a><a href="{{ url_for('users') }}">User Management</a></div></div>
+<div class="container"><div class="card"><h2>Edit / Modify Job</h2><div class="note"><strong>Admin only:</strong> You can correct the job details, Year End, Date of EL, and workflow assignments. Changes will also update the corresponding workflow assignments.</div>{% if request.args.get('error') %}<div class="error">{{ request.args.get('error') }}</div>{% endif %}
+<form method="POST" action="{{ url_for('edit_job', job_id=job[0]) }}">
+<div class="form-row"><div class="group"><label>Job ID</label><input class="readonly" type="text" value="{{ job[0] }}" readonly></div><div class="group"><label>Job Name *</label><input type="text" name="job_name" value="{{ job[1] }}" required></div></div>
+<div class="form-row"><div class="group"><label>Year End *</label><input type="text" name="year_end" value="{{ job[3] if job[3] else '' }}" placeholder="MM/DD/YYYY or 2024 - 2026" inputmode="numeric" maxlength="30" required></div><div class="group"><label>Date of EL *</label><input type="text" name="date_of_el" value="{{ job[4].strftime('%m/%d/%Y') if job[4] else '' }}" placeholder="MM/DD/YYYY" inputmode="numeric" pattern="\d{1,2}/\d{1,2}/\d{4}" required></div></div>
+<div class="form-row">
+<div class="group"><label>Job Intake Date</label><input type="text" name="job_intake_date" value="{{ job[11].strftime('%m/%d/%Y') if job[11] else '' }}" placeholder="MM/DD/YYYY" inputmode="numeric" pattern="\d{1,2}/\d{1,2}/\d{4}"></div>
+<div class="group"><label>Engagement Type</label><select name="engagement_type"><option value="">-- Select Engagement --</option>{% for item in ['Audit','Tax','Compilation','CRD','Review'] %}<option value="{{ item }}" {% if job[12] == item %}selected{% endif %}>{{ item }}</option>{% endfor %}</select><small class="help-text">A separate record is allowed for each Job ID + Engagement Type + Year End combination. Tax can be maintained as its own engagement.</small></div>
+</div>
+<div class="form-row">
+<div class="group"><label>P - Priority</label><select name="priority"><option value="">-- Select Priority --</option>{% for item in range(1,10) %}<option value="{{ item }}" {% if job[13]|string == item|string %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></div>
+<div class="group"><label>Mgmt Co - Management Company</label><input type="text" name="management_company" value="{{ job[14] or '' }}" placeholder="Enter management company"></div>
+<div class="group"><label>Order</label><input type="text" name="order_reference" value="{{ job[15] or '' }}" placeholder="Enter order / reference"></div>
+</div>
+<div class="form-row">
+<div class="group"><label>Fees (USD $)</label><input type="number" name="fees" min="0" step="0.01" value="{{ fees or 0 }}" placeholder="Enter fees"></div>
+<div class="group"><label>Total Job Budget Hours (Optional)</label><input type="number" name="total_budget_hours" min="0" step="0.01" value="{{ budgets[4] if budgets[4] is not none else '' }}" placeholder="Enter total budget hours"></div>
+</div>
+<h3 style="color:#173b67;margin:8px 0 12px">Stage-wise Budget Hours</h3>
+<div class="form-row">
+<div class="group"><label>Preparation Budget Hours</label><input type="number" name="preparer_hours" min="0" step="0.01" readonly value="{{ budgets[0] or 0 }}" readonly></div>
+<div class="group"><label>Internal Review Budget Hours</label><input type="number" name="reviewer_hours" min="0" step="0.01" readonly value="{{ budgets[1] or 0 }}" readonly></div>
+</div>
+<div class="form-row">
+<div class="group"><label>Manager Review Budget Hours</label><input type="number" name="manager_hours" min="0" step="0.01" readonly value="{{ budgets[2] or 0 }}" readonly></div>
+<div class="group"><label>Partner Review Budget Hours</label><input type="number" name="partner_hours" min="0" step="0.01" readonly value="{{ budgets[3] or 0 }}" readonly></div>
+</div>
+<div class="note">Stage-wise budget hours are automatically calculated from Total Job Budget Hours: Preparation 60%, Internal Review 20%, Manager Review 10% and Partner Review 10%.</div>
+<div class="group" style="margin-bottom:18px"><label>Description</label><textarea name="description">{{ job[2] or '' }}</textarea></div>
+<div class="form-row"><div class="group"><label>Preparer *</label><select name="preparer_id" required><option value="">-- Select Preparer --</option>{% for user in preparers %}<option value="{{ user[0] }}" {% if user[0] == job[5] %}selected{% endif %}>{{ user[1] }}</option>{% endfor %}</select></div><div class="group"><label>Internal Reviewer *</label><select name="internal_reviewer_id" required><option value="">-- Select Internal Reviewer --</option>{% for user in internal_reviewers %}<option value="{{ user[0] }}" {% if user[0] == job[6] %}selected{% endif %}>{{ user[1] }}</option>{% endfor %}</select></div></div>
+<div class="form-row"><div class="group"><label>Manager Reviewer *</label><select name="manager_reviewer_id" required><option value="">-- Select Manager Reviewer --</option>{% for user in managers %}<option value="{{ user[0] }}" {% if user[0] == job[7] %}selected{% endif %}>{{ user[1] }}</option>{% endfor %}</select></div><div class="group"><label>Partner Reviewer *</label><select name="partner_reviewer_id" required><option value="">-- Select Partner Reviewer --</option>{% for user in partners %}<option value="{{ user[0] }}" {% if user[0] == job[8] %}selected{% endif %}>{{ user[1] }}</option>{% endfor %}</select></div></div>
+<div class="buttons"><button class="btn save" type="submit" onclick="return confirm('Save the changes to this job?');">SAVE CHANGES</button><a class="btn cancel" href="{{ url_for('all_jobs') }}">CANCEL</a></div>
+</form>
+
+</div></div>
+<script>
+(function () {
+  const totalInput = document.querySelector('input[name="total_budget_hours"]');
+  const fields = [
+    document.querySelector('input[name="preparer_hours"]'),
+    document.querySelector('input[name="reviewer_hours"]'),
+    document.querySelector('input[name="manager_hours"]'),
+    document.querySelector('input[name="partner_hours"]')
+  ];
+  if (!totalInput || fields.some(field => !field)) return;
+  function updateBudgetAllocations() {
+    const total = Number(totalInput.value);
+    if (!Number.isFinite(total) || total <= 0) {
+      fields.forEach(field => field.value = '0.00');
+      return;
+    }
+    const cents = Math.round((total + Number.EPSILON) * 100);
+    const prep = Math.round(cents * 0.60);
+    const internal = Math.round(cents * 0.20);
+    const manager = Math.round(cents * 0.10);
+    const partner = cents - prep - internal - manager;
+    [prep, internal, manager, partner].forEach((value, index) => fields[index].value = (value / 100).toFixed(2));
+  }
+  totalInput.addEventListener('input', updateBudgetAllocations);
+  totalInput.addEventListener('change', updateBudgetAllocations);
+  updateBudgetAllocations();
+})();
+</script>
+</body></html>

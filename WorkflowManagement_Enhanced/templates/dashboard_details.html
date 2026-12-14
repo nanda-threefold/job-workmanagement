@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }} | Workflow Management</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#263445;font:14px Arial,sans-serif}
+main{max-width:1580px;margin:24px auto;padding:0 18px}.panel{background:#fff;padding:22px;border:1px solid #e1e8f0;border-radius:13px;box-shadow:0 4px 16px rgba(0,0,0,.05);margin-bottom:18px}
+h2{margin:0 0 7px;color:#173b67}.muted{color:#64748b;font-size:13px;margin:0}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:16px 0}
+a.btn{display:inline-block;background:#173b67;color:#fff;text-decoration:none;padding:10px 16px;border-radius:7px;font-weight:700}
+.kpi{font-size:13px;color:#475569}.kpi strong{font-size:20px;color:#173b67;margin-right:5px}
+.table-wrap{max-height:70vh;overflow:auto;border:1px solid #e1e8f0;border-radius:9px}
+table{width:100%;min-width:1050px;border-collapse:separate;border-spacing:0;font-size:12px}
+th{position:sticky;top:0;background:#173b67;color:#fff;text-align:left;padding:12px 10px;z-index:2;white-space:nowrap}
+td{padding:11px 10px;border-bottom:1px solid #e5ebf2;vertical-align:middle;line-height:1.35}tbody tr:nth-child(even){background:#f7f9fc}tbody tr:hover{background:#eef5fd}
+.job-link{font-weight:700;color:#174a80;text-decoration:none}.job-link:hover{text-decoration:underline}
+.stage-list{display:grid;grid-template-columns:repeat(2,minmax(125px,1fr));gap:5px;min-width:280px}
+.stage-pill{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 7px;border-radius:6px;background:#f1f5f9;color:#475569;white-space:nowrap}
+.stage-pill b{font-size:11px;font-weight:700}.stage-pill.completed{background:#e8f5ef;color:#176b4b}.stage-pill.progress{background:#eaf2ff;color:#245a9b}.stage-pill.pending{background:#fff4e5;color:#925d13}.stage-pill.other{background:#f1f5f9;color:#475569}
+.empty{text-align:center;padding:28px;color:#64748b}
+@media(max-width:650px){main{padding:0 10px}.panel{padding:14px}}
+</style></head>
+<body>
+{% include '_shared_app_chrome.html' %}
+<main>
+<section class="panel">
+<h2>{{ title }}</h2>
+<p class="muted">Job-level summary with each work stage shown separately.</p>
+<div class="toolbar"><div class="kpi"><strong>{{ jobs|length }}</strong> matching job(s)</div><a class="btn" href="{{ url_for('dashboard') }}">← Back to Dashboard</a></div>
+<div class="table-wrap"><table id="dashboard-details-table"><thead><tr>
+<th>Job ID</th><th>Job Name</th><th>Management Company</th><th>Engagement</th><th>Year End</th><th>Current Stage</th><th>Overall Status</th><th>Stage Progress</th>
+</tr></thead><tbody>
+{% for r in jobs %}
+<tr>
+<td><a class="job-link" href="{{ url_for('job_details', job_id=r[0]) }}">{{ r[0] }}</a></td>
+<td>{{ r[1] or '-' }}</td><td>{{ r[2] or '-' }}</td><td>{{ r[3] or '-' }}</td>
+<td>{{ r[4] or '-' }}</td><td>{{ r[5] or '-' }}</td><td>{{ r[6] or '-' }}</td>
+<td><div class="stage-list">
+{% for label, value in [('Preparation',r[7]),('Internal Review',r[8]),('Manager Review',r[9]),('Partner Review',r[10])] %}
+{% set normalized = (value or 'Not Started')|lower|trim %}
+<span class="stage-pill {% if normalized == 'completed' %}completed{% elif normalized in ['in progress','in-progress'] %}progress{% elif normalized in ['pending','not started','not yet started'] %}pending{% else %}other{% endif %}"><span>{{ label }}</span><b>{{ value or 'Not Started' }}</b></span>
+{% endfor %}
+</div></td>
+</tr>
+{% else %}<tr><td colspan="8" class="empty">No job records match this dashboard selection.</td></tr>{% endfor %}
+</tbody></table></div>
+</section>
+</main>
+<style id="remove-current-stage-owner-column">
+/* Current Stage Owner is intentionally excluded from the All Jobs drill-down. */
+#dashboard-details-table th.current-stage-owner,
+#dashboard-details-table td.current-stage-owner { display:none !important; }
+</style>
+<script id="remove-current-stage-owner-column-script">
+document.addEventListener('DOMContentLoaded', function () {
+  const table = document.querySelector('#dashboard-details-table') ||
+                document.querySelector('.table-wrap table');
+  if (!table) return;
+  const headerRow = table.tHead && table.tHead.rows.length
+      ? table.tHead.rows[0] : table.querySelector('tr');
+  if (!headerRow) return;
+  const headers = Array.from(headerRow.cells);
+  headers.forEach(function (cell, index) {
+    const label = (cell.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
+    if (label === 'current stage owner' || label === 'current assignee') {
+      table.querySelectorAll('tr').forEach(function (row) {
+        if (row.cells[index]) row.deleteCell(index);
+      });
+    }
+  });
+});
+</script>
+
+</body></html>

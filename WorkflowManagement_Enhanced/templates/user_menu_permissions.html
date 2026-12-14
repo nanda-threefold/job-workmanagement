@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>User Menu Permissions</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f3f6fb;color:#243449;margin:0}.wrap{max-width:980px;margin:28px auto;padding:0 18px}.card{background:#fff;border:1px solid #dbe3ee;border-radius:14px;padding:24px;box-shadow:0 8px 24px rgba(15,35,60,.06)}h1{color:#173b67;margin-top:0}.muted{color:#64748b}.roles{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 18px}.role{background:#eef2f7;color:#334155;padding:5px 9px;border-radius:20px;font-size:12px;font-weight:700}.legend{display:flex;gap:18px;flex-wrap:wrap;margin:16px 0;color:#475569;font-size:13px}.legend span{display:inline-flex;align-items:center;gap:6px}.dot{width:10px;height:10px;border-radius:3px;display:inline-block}.role-dot{background:#dbeafe;border:1px solid #60a5fa}.extra-dot{background:#dcfce7;border:1px solid #4ade80}.menus{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:18px 0 22px}.menu{padding:14px;border:1px solid #dbe3ee;border-radius:9px;background:#fafcff;display:flex;align-items:center;gap:10px;min-height:48px}.menu.role-access{background:#eff6ff;border-color:#bfdbfe}.menu.extra-access{background:#f0fdf4;border-color:#bbf7d0}.menu input{width:17px;height:17px;flex:0 0 auto}.menu .label{font-weight:650;flex:1}.tag{font-size:11px;padding:4px 7px;border-radius:12px;white-space:nowrap;background:#dbeafe;color:#1e40af}.tag.extra{background:#dcfce7;color:#166534}.msg{padding:10px;border-radius:8px;background:#fff7ed;color:#9a3412;margin:10px 0}.success{background:#ecfdf5;color:#166534}button,.btn{display:inline-block;background:#173b67;color:#fff;border:0;border-radius:8px;padding:10px 16px;text-decoration:none;cursor:pointer;font-weight:650}.btn.secondary{background:#64748b}.note{font-size:13px;line-height:1.5;color:#64748b;margin-top:8px}.menu input:disabled{opacity:1;cursor:pointer}
+</style>
+</head>
+<body><div class="wrap"><div class="card">
+<h1>User Menu Permissions</h1>
+<p><b>{{ target_user[1] }}</b> ({{ target_user[2] }})</p>
+<div class="muted">Assigned role(s)</div><div class="roles">{% for role in target_roles %}<span class="role">{{ role }}</span>{% else %}<span class="role">No role assigned</span>{% endfor %}</div>
+<p class="muted">The checkboxes below show the user's current access. Role-based menus are selected by default, but you can change any selection for this individual user.</p>
+<div class="legend"><span><i class="dot role-dot"></i> Role-based access</span><span><i class="dot extra-dot"></i> Additional user access</span></div>
+{% if request.args.get('error') %}<div class="msg">{{ request.args.get('error') }}</div>{% endif %}{% if request.args.get('success') %}<div class="msg success">{{ request.args.get('success') }}</div>{% endif %}
+<form method="post"><div class="menus">
+{% for key,label in menu_options.items() %}
+<label class="menu {% if key in role_menu_keys %}role-access{% elif key in selected_keys %}extra-access{% endif %}">
+<input type="checkbox" name="menu_keys" value="{{ key }}" {% if key in selected_keys %}checked{% endif %}>
+<span class="label">{{ label }}</span>
+{% if key in role_menu_keys %}<span class="tag">Role access</span>{% elif key in selected_keys %}<span class="tag extra">Additional</span>{% endif %}
+</label>
+{% endfor %}
+</div>
+<p class="note">Role-based permissions cannot be removed from this screen. To change those permissions, update the user's assigned role. Additional selections are saved only for this user.</p>
+<button type="submit">Save Menu Permissions</button> <a class="btn secondary" href="{{ url_for('users') }}">Back to User Management</a>
+</form></div></div></body></html>

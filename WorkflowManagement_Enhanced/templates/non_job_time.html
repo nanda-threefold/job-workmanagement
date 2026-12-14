@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Internal / Leave Time Entry</title>
+<style>
+body{margin:0;background:#f1f5f9;color:#173b67;font-family:Arial,sans-serif}
+.wrap{max-width:1180px;margin:28px auto;padding:0 18px}
+.panel{background:#fff;border:1px solid #dce5f0;border-radius:14px;padding:22px;margin-bottom:18px;box-shadow:0 5px 18px rgba(15,35,60,.05)}
+h1,h2,h3{margin-top:0;color:#173b67}
+.muted{color:#64748b;font-size:13px;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+label{font-size:13px;font-weight:700}
+input,select,textarea{width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:8px;padding:11px;font:inherit;background:#fff;color:#173b67}
+textarea{min-height:76px}
+button{background:#173b67;color:#fff;border:0;border-radius:8px;padding:11px 17px;font-weight:700;cursor:pointer}
+button:hover{background:#24558b}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.stat{background:#f5f8fc;border:1px solid #dce5f0;border-radius:10px;padding:15px}
+.stat strong{display:block;font-size:24px;margin-top:6px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#173b67;color:white;text-align:left;padding:11px}
+td{padding:10px;border-bottom:1px solid #dce5f0}
+tr:nth-child(even){background:#f7f9fc}
+.flash{padding:12px;border-radius:8px;margin-bottom:12px;background:#eaf2ff}
+@media(max-width:700px){.grid,.stats{grid-template-columns:1fr}.panel{padding:15px}}
+</style>
+</head>
+<body>
+{% include '_shared_app_chrome.html' %}
+<div class="wrap">
+{% with messages=get_flashed_messages(with_categories=true) %}{% for category,message in messages %}<div class="flash">{{ message }}</div>{% endfor %}{% endwith %}
+<section class="panel">
+<h1>Non-job / Internal Time Entry</h1>
+<p class="muted">Record administrative work, holidays, sick/casual leave and permission without selecting a client job or association. These entries are not charged to a client job budget.</p>
+<form method="get" class="grid" style="align-items:end">
+<div class="field"><label for="work_date_filter">Work date</label><input id="work_date_filter" type="date" name="work_date" value="{{ selected_date.isoformat() }}"></div>
+<div><button type="submit">View Date</button></div>
+</form>
+<div class="stats">
+<div class="stat">Total internal / leave hours<strong>{{ '%.2f'|format(totals[0] or 0) }}</strong></div>
+<div class="stat">Admin hours<strong>{{ '%.2f'|format(totals[1] or 0) }}</strong></div>
+<div class="stat">Leave / permission hours<strong>{{ '%.2f'|format(totals[2] or 0) }}</strong></div>
+</div>
+</section>
+<section class="panel">
+<h2>Add time</h2>
+<form method="post">
+<input type="hidden" name="action" value="save_entry">
+<div class="grid">
+<div class="field"><label>Work date</label><input type="date" name="work_date" value="{{ selected_date.isoformat() }}" required></div>
+<div class="field"><label>Activity ID – Description</label>
+<select name="activity_code" required><option value="">Select activity</option>
+{% for a in internal_activities %}<option value="{{ a[0] }}">{{ a[0] }} – {{ a[1] }} ({{ a[2] }})</option>{% endfor %}
+</select></div>
+<div class="field"><label>Hours</label><input type="number" name="hours" min="0.01" max="24" step="0.01" placeholder="e.g. 8.00" required></div>
+<div class="field"><label>Description / Remarks</label><textarea name="description" placeholder="Describe the administrative work or leave details"></textarea></div>
+</div>
+<button type="submit">Save Internal / Leave Time</button>
+</form>
+</section>
+{% if can_manage_activities %}
+<section class="panel">
+<h2>Manage Activity Options</h2>
+<p class="muted">Admin and Partner can add additional non-job activities. Use a unique activity ID so the activity can be identified consistently in reports.</p>
+<form method="post">
+<input type="hidden" name="action" value="add_activity">
+<div class="grid">
+<div class="field"><label>Activity ID</label><input name="activity_code" maxlength="20" placeholder="e.g. TRNG" required></div>
+<div class="field"><label>Activity Description</label><input name="activity_name" maxlength="100" placeholder="e.g. Training" required></div>
+<div class="field"><label>Category</label><select name="activity_category"><option value="INTERNAL">Internal / Non-productive</option><option value="LEAVE">Leave / Permission</option></select></div>
+<div class="field"><label>Default billing type</label><select name="default_billing_type"><option>Non Billable</option><option>Other</option></select></div>
+</div>
+<button type="submit">Add Activity Option</button>
+</form>
+</section>
+{% endif %}
+<section class="panel">
+<h2>My entries – {{ selected_date.strftime('%m/%d/%Y') }}</h2>
+<div style="overflow-x:auto"><table><thead><tr><th>Activity ID</th><th>Activity</th><th>Description</th><th>Hours</th><th>Billing Type</th></tr></thead><tbody>
+{% for e in entries %}<tr><td>{{ e[2] }}</td><td>{{ e[3] }}</td><td>{{ e[4] or '' }}</td><td>{{ '%.2f'|format(e[5] or 0) }}</td><td>{{ e[6] }}</td></tr>
+{% else %}<tr><td colspan="5" class="muted">No non-job time entries for this date.</td></tr>{% endfor %}
+</tbody></table></div>
+</section>
+</div>
+</body></html>

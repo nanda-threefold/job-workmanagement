@@ -1,0 +1,41 @@
+<style id="shared-app-chrome">
+.shared-app-header{background:linear-gradient(115deg,#102d50,#1d4c7e);color:#fff;min-height:66px;padding:13px clamp(16px,3vw,34px);display:flex;align-items:center;justify-content:space-between;gap:18px;width:100%;box-sizing:border-box}
+.shared-app-brand{font-size:22px;font-weight:800;letter-spacing:.2px}
+.shared-app-user{display:flex;align-items:center;gap:16px;font-size:13px;font-weight:650}
+.shared-app-user-name{text-align:right;line-height:1.5}
+.shared-app-logout{color:#fff;text-decoration:none;border:1px solid #fff;border-radius:7px;padding:8px 14px;font-weight:700;white-space:nowrap}
+.shared-app-logout:hover{background:#fff;color:#173b67}
+.shared-main-nav{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;padding:8px clamp(12px,2vw,28px);background:#fff;border-bottom:1px solid #dce4ef;box-shadow:0 2px 8px rgba(15,35,60,.04);position:relative;z-index:20}
+.shared-main-nav a{display:inline-flex;align-items:center;min-height:36px;padding:8px 11px;border-radius:8px;color:#173b67;text-decoration:none;font-size:13px;font-weight:700;white-space:nowrap}
+.shared-main-nav a:hover{background:#eaf1f9;color:#102d50}
+.global-workflow-header:not(.shared-app-header),body>.header,body>.topbar,body>.top{display:none!important}
+body>.nav:not(.shared-main-nav),body>.navbar:not(.shared-main-nav){display:none!important}
+@media(max-width:760px){.shared-app-header{align-items:flex-start;flex-direction:column;gap:10px}.shared-app-user{width:100%;justify-content:space-between}.shared-main-nav{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;scrollbar-width:thin}.shared-main-nav a{flex:0 0 auto}}
+</style>
+<header class="shared-app-header">
+  <div class="shared-app-brand">WORKFLOW MANAGEMENT</div>
+  <div class="shared-app-user">
+    <div class="shared-app-user-name">
+      Logged in as: {{ session.get('full_name') or session.get('username') or 'User' }}
+      {% if session.get('username') %} ({{ session.get('username') }}){% endif %}
+    </div>
+    <a class="shared-app-logout" href="{{ url_for('logout') }}">Logout</a>
+  </div>
+</header>
+<nav class="shared-main-nav" aria-label="Main navigation">
+  <a href="{{ url_for('dashboard') }}">Dashboard</a>
+  <a href="{{ url_for('my_jobs') }}">My Jobs</a>
+  {% if menu_allowed('all_jobs') %}<a href="{{ url_for('all_jobs') }}">All Jobs</a>{% endif %}
+  {% if menu_allowed('create_job') %}<a href="{{ url_for('create_job') }}">Create Job</a>{% endif %}
+  {% if menu_allowed('bulk_job_upload') %}<a href="{{ url_for('upload_jobs') }}">Bulk Job Upload</a>{% endif %}
+  {% if menu_allowed('user_management') %}<a href="{{ url_for('users') }}">User Management</a>{% endif %}
+  {% if menu_allowed('client_management') %}<a href="{{ url_for('client_admin_clients') }}">Client Management</a>{% endif %}
+  {% if menu_allowed('job_catalog') %}<a href="{{ url_for('client_job_master') }}">Client / Job Master</a>{% endif %}
+  {% if menu_allowed('job_workflow') %}<a href="{{ url_for('jobtime.index') }}">Job Workflow &amp; Time Entry</a>{% endif %}
+  {% if menu_allowed('workstream_reports') %}<a href="{{ url_for('jobtime.reports') }}">Workflow Reports</a>{% endif %}
+  {% if menu_allowed('timesheet_report') %}<a href="{{ url_for('jobtime.timesheet_report') }}">Timesheet Report</a><a href="{{ url_for('jobtime.stage_budget_overrun') }}">Stage Budget Overrun</a>{% endif %}
+  {% if menu_allowed('my_daily_time') %}<a href="{{ url_for('jobtime.my_daily_time') }}">My Daily Time</a>{% endif %}
+  {% if menu_allowed('comparison_report') %}<a href="{{ url_for('jobtime.comparison_report') }}">Comparison Report</a>{% endif %}
+  {% if menu_allowed('document_requests') %}<a href="{{ url_for('docreq.index') }}">Document Requests</a>{% endif %}
+  {% if menu_allowed('email_draft') %}<a href="{{ url_for('draft_tracking') }}">Email Draft</a>{% endif %}
+</nav>

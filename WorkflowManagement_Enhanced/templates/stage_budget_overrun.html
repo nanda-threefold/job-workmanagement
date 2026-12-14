@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage Budget Overrun Report</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#263445;font:14px Arial,sans-serif}
+.top{background:#17365d;color:#fff;padding:18px 28px}.top h2{margin:0}
+.nav{background:#fff;padding:12px 28px;border-bottom:1px solid #dce3eb;display:flex;gap:18px;flex-wrap:wrap}
+.nav a{color:#17365d;text-decoration:none;font-weight:bold}.nav a.active{color:#2563a6}
+main{max-width:1700px;margin:22px auto;padding:0 18px}.panel{background:#fff;padding:20px;border-radius:12px;margin-bottom:18px;box-shadow:0 3px 14px rgba(0,0,0,.05);border:1px solid #e3eaf2}
+h3{margin:0 0 10px;color:#173b67}.muted{color:#64748b;font-size:12px;line-height:1.5}
+.filters{display:grid;grid-template-columns:2.2fr 1.2fr 1.1fr auto auto;gap:12px;align-items:end}
+label{display:block;font-weight:650;margin:0 0 6px;color:#42546a}input,select{width:100%;padding:10px 11px;border:1px solid #cbd6e2;border-radius:7px;background:#fff;color:#263445}
+button,.button{display:inline-block;border:0;border-radius:7px;padding:11px 18px;background:#173b67;color:#fff;font-weight:bold;text-decoration:none;cursor:pointer}.reset{background:#e9eef4;color:#173b67}.download{background:#087443}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.kpi{border:1px solid #e2eaf3;border-radius:10px;padding:15px;background:#fff}.kpi span{display:block;color:#64748b;font-weight:650;font-size:12px;margin-bottom:8px}.kpi strong{font-size:22px;color:#173b67}
+.table-wrap{max-height:68vh;overflow:auto;border:1px solid #dce4ee;border-radius:8px;overscroll-behavior:contain}
+table{width:100%;border-collapse:separate;border-spacing:0;min-width:1100px;font-size:12px}
+th{position:sticky;top:0;z-index:3;background:#173b67;color:#fff;text-align:left;padding:11px 9px;white-space:nowrap}
+td{padding:9px;border-bottom:1px solid #dce4ee;vertical-align:top}tbody tr:nth-child(even){background:#f6f9fc}.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.badge{display:inline-block;border-radius:20px;padding:5px 8px;font-size:11px;font-weight:700;white-space:nowrap}.over{background:#fde8e7;color:#b42318}.within{background:#e3f4e8;color:#087443}.on{background:#e7eefb;color:#24528a}.empty{text-align:center;color:#64748b;padding:24px}.hint{margin-top:7px;font-size:11px;color:#64748b}.row-over{background:#fff8f7!important}
+.job-suggest-wrap{position:relative}.job-suggestions{position:absolute;z-index:1000;left:0;right:0;top:100%;margin-top:3px;background:#fff;border:1px solid #cbd6e2;border-radius:8px;box-shadow:0 8px 22px rgba(15,35,60,.16);max-height:300px;overflow-y:auto}.job-suggestions[hidden]{display:none}.job-suggestion{display:block;width:100%;text-align:left;border:0;border-radius:0;background:#fff;color:#263445;padding:10px 12px;cursor:pointer;font-weight:400}.job-suggestion:hover,.job-suggestion:focus{background:#edf4fc;outline:none}.job-suggestion strong{display:block;color:#173b67;font-size:13px}.job-suggestion small{display:block;color:#64748b;font-size:11px;margin-top:3px}.suggest-empty{padding:12px;color:#64748b;font-size:12px}
+@media(max-width:1050px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:650px){.filters,.kpis{grid-template-columns:1fr}.top{padding:16px}.nav{padding:12px 16px;gap:12px}main{padding:0 10px}.panel{padding:14px}}
+@media print{.nav,.filters,.no-print{display:none!important}body{background:#fff}.panel{box-shadow:none;break-inside:avoid}}
+</style></head>
+<body>
+{% include '_shared_app_chrome.html' %}
+<main>
+<section class="panel">
+<h3>Stage Budget Overrun Report</h3>
+<p class="muted">One row represents one job and workflow stage. Actual hours include all employees' job-time entries recorded under that stage. Internal / Leave entries are excluded.</p>
+<form method="get" action="{{ url_for('jobtime.stage_budget_overrun') }}" class="filters" id="reportFilters">
+<div class="job-suggest-wrap"><label for="job_search">Search Job ID / Job Name</label><input id="job_search" name="job_search" value="{{ filters.job_search }}" placeholder="Start typing a Job ID or association name…" autocomplete="off" aria-autocomplete="list" aria-controls="overrun-job-suggestions" aria-expanded="false"><div id="overrun-job-suggestions" class="job-suggestions" role="listbox" hidden></div><div class="hint">Type at least 1 character and select a matching Job ID and association name from the suggestions. You can also continue typing to search employee or stage details.</div></div>
+<div><label for="employee">Assigned Employee</label><select id="employee" name="employee"><option value="">All employees</option>{% for emp in employee_options %}<option value="{{ emp[0] }}" {% if filters.employee == emp[0]|string %}selected{% endif %}>{{ emp[1] }}</option>{% endfor %}</select></div>
+<div><label for="stage">Workflow Stage</label><select id="stage" name="stage"><option value="">All stages</option><option value="PREPARER" {% if filters.stage == 'PREPARER' %}selected{% endif %}>Preparation</option><option value="INTERNAL_REVIEWER" {% if filters.stage == 'INTERNAL_REVIEWER' %}selected{% endif %}>Internal Review</option><option value="MANAGER" {% if filters.stage == 'MANAGER' %}selected{% endif %}>Manager Review</option><option value="PARTNER" {% if filters.stage == 'PARTNER' %}selected{% endif %}>Partner Review</option></select></div>
+<div style="padding-bottom:9px"><label><input type="checkbox" name="overruns_only" value="1" style="width:auto" {% if filters.overruns_only %}checked{% endif %}> Overruns only</label></div>
+<div><button type="submit">Apply Filters</button><a class="button reset" href="{{ url_for('jobtime.stage_budget_overrun') }}">Reset</a></div>
+</form>
+<div class="no-print" style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><a class="button download" href="{{ url_for('jobtime.stage_budget_overrun', job_search=filters.job_search, employee=filters.employee, stage=filters.stage, overruns_only='1' if filters.overruns_only else '') }}&export=xlsx">Download Excel</a><button type="button" class="reset" onclick="window.print()">Print Report</button></div>
+</section>
+<section class="panel"><h3>Overrun Overview</h3><div class="kpis" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+<div class="kpi"><span>Stages Over Budget</span><strong>{{ stage_overrun_count }}</strong></div><div class="kpi"><span>Total Stage Excess Hours</span><strong>{{ '%.2f'|format(total_stage_excess) }}</strong></div>
+</div></section>
+<section class="panel"><h3>Consolidated Employee &amp; Stage Budget Details</h3>
+<p class="muted">Each row represents one job and workflow stage. Stage Actual Hours includes all employees' time recorded for that stage. The assigned employee is shown for reference. Excess / Remaining compares total stage hours with the stage allocation.</p>
+<div class="table-wrap"><table id="overrunTable"><thead><tr><th>Job ID</th><th>Association / Job Name</th><th>Management Company</th><th>Stage / Role</th><th>Assigned Employee</th><th class="num">Stage Allocation</th><th class="num">Total Stage Actual</th><th class="num">Excess / Remaining</th><th>Stage Status</th></tr></thead><tbody>
+{% for r in combined_rows %}<tr class="{% if r.stage_overrun %}row-over{% endif %}"><td>{{ r.job_id }}</td><td>{{ r.job_name }}</td><td>{{ r.management_company }}</td><td>{{ r.stage }}</td><td>{{ r.employee }}</td><td class="num">{{ '%.2f'|format(r.allocated) }}</td><td class="num">{{ '%.2f'|format(r.actual) }}</td><td class="num">{{ '%.2f'|format(r.variance|abs) }} {{ 'over' if r.variance > 0.0001 else 'remaining' if r.variance < -0.0001 else '' }}</td><td><span class="badge {{ 'over' if r.stage_overrun else ('on' if r.status == 'On Budget' else 'within') }}">{{ r.status }}</span></td></tr>
+{% else %}<tr><td colspan="9" class="empty">No rows match the selected filters.</td></tr>{% endfor %}
+</tbody></table></div><div class="hint" id="visibleCount"></div>
+</section>
+</main>
+<script>
+// Job ID + Job Name autocomplete. Selecting a suggestion applies the report filter.
+(function(){
+ const input=document.getElementById('job_search');
+ const menu=document.getElementById('overrun-job-suggestions');
+ const form=document.getElementById('reportFilters');
+ const jobs={{ job_suggestions|tojson }};
+ if(!input||!menu||!form)return;
+ let active=-1, visible=[];
+ function close(){menu.hidden=true;menu.innerHTML='';input.setAttribute('aria-expanded','false');active=-1;}
+ function choose(job){input.value=job.job_id;close();form.requestSubmit();}
+ function render(){
+   const q=input.value.trim().toLocaleLowerCase();
+   if(!q){close();return;}
+   visible=jobs.filter(j=>(String(j.job_id||'')+' '+String(j.job_name||'')).toLocaleLowerCase().includes(q)).slice(0,12);
+   menu.innerHTML='';
+   if(!visible.length){const empty=document.createElement('div');empty.className='suggest-empty';empty.textContent='No matching Job ID or association found';menu.appendChild(empty);menu.hidden=false;input.setAttribute('aria-expanded','true');return;}
+   visible.forEach((job,index)=>{
+     const option=document.createElement('button');option.type='button';option.className='job-suggestion';option.setAttribute('role','option');option.setAttribute('aria-selected',index===active?'true':'false');
+     const id=document.createElement('strong');id.textContent=job.job_id||'';
+     const name=document.createElement('small');name.textContent=job.job_name||'';
+     option.append(id,name);
+     option.addEventListener('mousedown',e=>e.preventDefault());
+     option.addEventListener('click',()=>choose(job));
+     menu.appendChild(option);
+   });
+   menu.hidden=false;input.setAttribute('aria-expanded','true');
+ }
+ input.addEventListener('input',render);
+ input.addEventListener('keydown',e=>{
+   if(menu.hidden)return;
+   if(e.key==='ArrowDown'){e.preventDefault();active=Math.min(active+1,visible.length-1);renderActive();}
+   else if(e.key==='ArrowUp'){e.preventDefault();active=Math.max(active-1,0);renderActive();}
+   else if(e.key==='Enter'&&active>=0&&visible[active]){e.preventDefault();choose(visible[active]);}
+   else if(e.key==='Escape')close();
+ });
+ function renderActive(){Array.from(menu.querySelectorAll('.job-suggestion')).forEach((el,i)=>{el.setAttribute('aria-selected',i===active?'true':'false');if(i===active)el.scrollIntoView({block:'nearest'});});}
+ document.addEventListener('click',e=>{if(!e.target.closest('.job-suggest-wrap'))close();});
+ input.addEventListener('focus',render);
+})();
+// Instant client-side search across every visible report column while typing.
+(function(){const input=document.getElementById('job_search');const table=document.getElementById('overrunTable');const count=document.getElementById('visibleCount');if(!input||!table)return;const rows=Array.from(table.tBodies[0].rows);function filter(){const q=input.value.trim().toLowerCase();let shown=0;rows.forEach(row=>{const match=!q||row.innerText.toLowerCase().includes(q);row.hidden=!match;if(match)shown++;});count.textContent=shown+' matching report row(s)';}input.addEventListener('input',filter);filter();})();
+</script>
+</body></html>

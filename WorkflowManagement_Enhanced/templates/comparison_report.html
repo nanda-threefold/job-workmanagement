@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Comparison Report</title>
+<style>
+body{margin:0;background:#f3f6fa;color:#24364b;font-family:Arial,sans-serif}.page{max-width:1450px;margin:28px auto;padding:0 20px}
+.panel,.kpi{background:#fff;border:1px solid #e0e8f1;border-radius:12px;padding:22px;margin-bottom:18px;box-shadow:0 4px 14px rgba(20,45,75,.05)}
+h1,h2{color:#173b67;margin:0 0 10px}.muted{color:#64748b;font-size:13px;line-height:1.5}
+.filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:end}.filters label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}.filters input,.filters select{width:100%;padding:10px;border:1px solid #cbd7e4;border-radius:7px;font:inherit;box-sizing:border-box}
+.export-btn{display:inline-block;background:#18734b;color:#fff;text-decoration:none;border-radius:7px;padding:11px 16px;font-weight:700}button{background:#173b67;color:#fff;border:0;border-radius:7px;padding:11px 16px;font-weight:700;cursor:pointer}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.kpi span{display:block;color:#64748b;font-size:13px}.kpi strong{display:block;color:#173b67;font-size:25px;margin-top:8px}
+table{width:100%;border-collapse:collapse;min-width:650px}th{background:#173b67;color:#fff;text-align:left}th,td{padding:11px;border-bottom:1px solid #e1e8f0;font-size:13px}tbody tr:nth-child(even){background:#f7f9fc}.scroll{overflow-x:auto}
+.chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}.chart-card{border:1px solid #e0e8f1;border-radius:10px;padding:16px}.chart-card h3{margin:0 0 14px;color:#173b67}.legend{display:flex;gap:18px;font-size:12px;color:#64748b;margin-bottom:12px}.swatch{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;background:#1d4e89}.swatch.prev{background:#a8b7c9}
+.bar-item{margin:13px 0}.column-chart{display:flex;align-items:flex-end;gap:18px;height:230px;padding:12px 8px 30px;border-bottom:1px solid #d7e0ea;overflow-x:auto}.column-group{min-width:76px;flex:1;display:flex;align-items:flex-end;justify-content:center;gap:5px;height:100%;position:relative}.column{width:22px;min-height:2px;border-radius:5px 5px 0 0;background:#1d4e89}.column.prev{background:#a8b7c9}.column-caption{position:absolute;bottom:-25px;font-size:10px;white-space:nowrap;color:#526277}.column-value{font-size:10px;text-align:center;color:#526277;margin-bottom:3px}.bar-label{font-size:12px;font-weight:700;margin-bottom:5px}.bar-line{display:flex;align-items:center;gap:7px;margin:4px 0}.bar-name{width:58px;font-size:11px;color:#64748b}.track{height:13px;background:#edf1f6;border-radius:7px;flex:1;overflow:hidden}.bar{height:100%;border-radius:7px;background:#1d4e89}.bar.prev{background:#a8b7c9}.bar-value{font-size:11px;min-width:70px;text-align:right}
+@media(max-width:850px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis,.chart-grid{grid-template-columns:1fr}}@media(max-width:540px){.filters,.kpis{grid-template-columns:1fr}.page{padding:0 12px}}
+</style></head><body>
+{% include "_shared_app_chrome.html" %}
+<main class="page">
+<section class="panel"><h1>Comparison Report</h1>
+<p class="muted">Simple comparison of total jobs and fees by engagement type and management company. <strong>Date basis: Job Intake Date.</strong> Previous period is the immediately preceding equivalent period.</p>
+<form method="get" class="filters">
+<div><label for="period">Comparison period</label><select name="period" id="period" onchange="togglePeriodFields()">
+<option value="year" {% if filters.period=='year' %}selected{% endif %}>Annual</option>
+<option value="quarter" {% if filters.period=='quarter' %}selected{% endif %}>Quarterly</option>
+<option value="month" {% if filters.period=='month' %}selected{% endif %}>Monthly</option>
+<option value="week" {% if filters.period=='week' %}selected{% endif %}>Weekly</option>
+<option value="custom" {% if filters.period=='custom' %}selected{% endif %}>Custom Date Range</option>
+</select></div>
+<div id="yearField"><label for="year">Year</label><input type="number" name="year" id="year" min="1900" max="2200" value="{{ filters.year }}"></div>
+<div id="anchorField"><label for="anchor">Select a date within period</label><input type="date" name="anchor" id="anchor" value="{{ filters.anchor }}"></div>
+<div id="customFrom"><label for="date_from">Custom start date</label><input type="date" name="date_from" id="date_from" value="{{ filters.date_from }}"></div>
+<div id="customTo"><label for="date_to">Custom end date</label><input type="date" name="date_to" id="date_to" value="{{ filters.date_to }}"></div>
+<div><button type="submit">Generate Comparison</button></div>
+<div><a class="export-btn" href="{{ url_for('jobtime.comparison_report', period=filters.period, year=filters.year, anchor=filters.anchor, date_from=filters.date_from, date_to=filters.date_to, export='xlsx') }}">Download Excel</a></div>
+</form></section>
+
+<section class="kpis">
+<div class="kpi"><span>Current period jobs · {{ current_label }}</span><strong>{{ current_totals.jobs }}</strong></div>
+<div class="kpi"><span>Current period fees</span><strong>${{ '{:,.2f}'.format(current_totals.fees) }}</strong></div>
+<div class="kpi"><span>Previous period jobs · {{ previous_label }}</span><strong>{{ previous_totals.jobs }}</strong></div>
+<div class="kpi"><span>Previous period fees</span><strong>${{ '{:,.2f}'.format(previous_totals.fees) }}</strong></div>
+</section>
+
+<section class="panel"><h2>Engagement Type-wise Summary</h2>
+<p class="muted">Total jobs and total fees for each engagement type.</p>
+<div class="scroll"><table><thead><tr><th>Engagement Type</th><th>Current Jobs</th><th>Previous Jobs</th><th>Current Fees (USD)</th><th>Previous Fees (USD)</th></tr></thead><tbody>
+{% for r in engagement_summary %}<tr><td>{{ r.label }}</td><td>{{ r.current_jobs }}</td><td>{{ r.previous_jobs }}</td><td>${{ '{:,.2f}'.format(r.current_fees) }}</td><td>${{ '{:,.2f}'.format(r.previous_fees) }}</td></tr>
+{% else %}<tr><td colspan="5">No engagement data for the selected periods.</td></tr>{% endfor %}
+</tbody></table></div></section>
+
+<section class="panel"><h2>Management Company-wise Summary</h2>
+<p class="muted">Total jobs and total fees for each management company.</p>
+<div class="scroll"><table><thead><tr><th>Management Company</th><th>Current Jobs</th><th>Previous Jobs</th><th>Current Fees (USD)</th><th>Previous Fees (USD)</th></tr></thead><tbody>
+{% for r in management_summary %}<tr><td>{{ r.label }}</td><td>{{ r.current_jobs }}</td><td>{{ r.previous_jobs }}</td><td>${{ '{:,.2f}'.format(r.current_fees) }}</td><td>${{ '{:,.2f}'.format(r.previous_fees) }}</td></tr>
+{% else %}<tr><td colspan="5">No management company data for the selected periods.</td></tr>{% endfor %}
+</tbody></table></div></section>
+
+<section class="panel"><h2>Year-end Total Job Counts</h2>
+<p class="muted">Total jobs received in each compared year/period, based on Job Intake Date.</p>
+<div class="scroll"><table><thead><tr><th>Period</th><th>Total Job Count</th><th>Total Total Fees (USD)</th></tr></thead><tbody>
+{% for r in year_end_summary %}<tr><td>{{ r.label }}</td><td>{{ r.jobs }}</td><td>${{ '{:,.2f}'.format(r.fees) }}</td></tr>{% endfor %}
+</tbody></table></div></section>
+
+<section class="panel"><h2>Visual Comparison – Previous vs Current</h2>
+<p class="muted">The bars compare job counts and fees for each management company. Current period is blue; previous period is grey.</p>
+<div class="legend"><span><i class="swatch"></i>Current period</span><span><i class="swatch prev"></i>Previous period</span></div>
+<div class="chart-grid">
+<div class="chart-card"><h3>Job Counts by Management Company</h3>
+<div class="column-chart">
+{% for r in management_summary %}<div class="column-group">
+<div><div class="column-value">{{ r.current_jobs }}</div><div class="column" style="height:{{ (r.current_jobs / chart_max_jobs * 175) if chart_max_jobs else 2 }}px"></div></div>
+<div><div class="column-value">{{ r.previous_jobs }}</div><div class="column prev" style="height:{{ (r.previous_jobs / chart_max_jobs * 175) if chart_max_jobs else 2 }}px"></div></div>
+<span class="column-caption">{{ r.label }}</span></div>{% else %}<p class="muted">No data available.</p>{% endfor %}
+</div><div class="legend"><span><i class="swatch"></i>Current</span><span><i class="swatch prev"></i>Previous</span></div></div>
+<div class="chart-card"><h3>Total Fees by Management Company (USD)</h3>
+<div class="column-chart">
+{% for r in management_summary %}<div class="column-group">
+<div><div class="column-value">${{ '{:,.0f}'.format(r.current_fees) }}</div><div class="column" style="height:{{ (r.current_fees / chart_max_fees * 175) if chart_max_fees else 2 }}px"></div></div>
+<div><div class="column-value">${{ '{:,.0f}'.format(r.previous_fees) }}</div><div class="column prev" style="height:{{ (r.previous_fees / chart_max_fees * 175) if chart_max_fees else 2 }}px"></div></div>
+<span class="column-caption">{{ r.label }}</span></div>{% else %}<p class="muted">No data available.</p>{% endfor %}
+</div><div class="legend"><span><i class="swatch"></i>Current</span><span><i class="swatch prev"></i>Previous</span></div></div></div></section>
+</main>
+<script>
+function togglePeriodFields(){const p=document.getElementById('period').value;
+document.getElementById('yearField').style.display=p==='year'?'block':'none';
+document.getElementById('anchorField').style.display=['month','week','quarter'].includes(p)?'block':'none';
+document.getElementById('customFrom').style.display=p==='custom'?'block':'none';
+document.getElementById('customTo').style.display=p==='custom'?'block':'none';}
+togglePeriodFields();
+</script></body></html>

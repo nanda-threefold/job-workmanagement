@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Workflow Management - Dashboard</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+
+            margin: 0;
+
+            font-family: Arial, Helvetica, sans-serif;
+
+            background: #f4f7fb;
+
+            color: #333;
+
+        }
+
+
+        /* =====================================================
+           HEADER
+           ===================================================== */
+
+        .header {
+
+            background: #17365d;
+
+            color: white;
+
+            padding: 18px 35px;
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+
+        }
+
+
+        .header h1 {
+
+            margin: 0;
+
+            font-size: 24px;
+
+        }
+
+
+        .logout {
+
+            background: #ffffff;
+
+            color: #17365d;
+
+            text-decoration: none;
+
+            padding: 9px 16px;
+
+            border-radius: 5px;
+
+            font-weight: bold;
+
+        }
+
+
+        .logout:hover {
+
+            background: #e8eef6;
+
+        }
+
+
+        /* =====================================================
+           NAVIGATION
+           ===================================================== */
+
+        .nav {
+
+            background: #ffffff;
+
+            padding: 12px 35px;
+
+            display: flex;
+
+            gap: 10px;
+
+            flex-wrap: wrap;
+
+            border-bottom: 1px solid #ddd;
+
+        }
+
+
+        .nav a {
+
+            text-decoration: none;
+
+            color: #17365d;
+
+            font-weight: bold;
+
+            padding: 9px 14px;
+
+            border-radius: 5px;
+
+        }
+
+
+        .nav a:hover {
+
+            background: #e8eef6;
+
+        }
+
+
+        /* =====================================================
+           MAIN CONTAINER
+           ===================================================== */
+
+        .container {
+
+            max-width: 1200px;
+
+            margin: 0 auto;
+
+            padding: 30px;
+
+        }
+
+
+        /* =====================================================
+           WELCOME
+           ===================================================== */
+
+        .welcome {
+
+            background: white;
+
+            padding: 25px 30px;
+
+            border-radius: 10px;
+
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+
+            margin-bottom: 25px;
+
+        }
+
+
+        .welcome h2 {
+
+            margin-top: 0;
+
+            margin-bottom: 10px;
+
+            color: #17365d;
+
+        }
+
+
+        .welcome p {
+
+            margin-bottom: 0;
+
+            color: #555;
+
+        }
+
+
+        /* =====================================================
+           DASHBOARD CARDS
+           ===================================================== */
+
+        .cards {
+
+            display: grid;
+
+            grid-template-columns: repeat(3, 1fr);
+
+            gap: 20px;
+
+            margin-bottom: 25px;
+
+        }
+
+
+        .card {
+
+            background: white;
+
+            padding: 25px;
+
+            border-radius: 10px;
+
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+
+            text-align: center;
+
+            transition: 0.2s;
+
+        }
+
+
+        .card:hover {
+
+            transform: translateY(-3px);
+
+            box-shadow: 0 7px 20px rgba(0,0,0,0.10);
+
+        }
+
+
+        .card h3 {
+
+            margin-top: 0;
+
+            color: #17365d;
+
+            font-size: 16px;
+
+        }
+
+
+        .card .number {
+
+            font-size: 32px;
+
+            font-weight: bold;
+
+            color: #17365d;
+
+        }
+
+
+        /* =====================================================
+           ADMIN JOB MANAGEMENT
+           ===================================================== */
+
+        .admin-section {
+
+            margin-top: 25px;
+
+            background: white;
+
+            padding: 25px;
+
+            border-radius: 10px;
+
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+
+        }
+
+
+        .admin-section h3 {
+
+            margin-top: 0;
+
+            color: #17365d;
+
+            font-size: 20px;
+
+        }
+
+
+        .admin-section p {
+
+            color: #555;
+
+            margin-bottom: 20px;
+
+        }
+
+
+        .admin-button {
+
+            display: inline-block;
+
+            padding: 11px 20px;
+
+            background: #17365d;
+
+            color: white;
+
+            text-decoration: none;
+
+            border-radius: 5px;
+
+            font-weight: bold;
+
+            transition: 0.2s;
+
+        }
+
+
+        .admin-button:hover {
+
+            background: #0f2948;
+
+        }
+
+
+        /* =====================================================
+           RESPONSIVE
+           ===================================================== */
+
+        @media (max-width: 900px) {
+
+            .cards {
+
+                grid-template-columns: repeat(2, 1fr);
+
+            }
+
+        }
+
+
+        @media (max-width: 600px) {
+
+            .header {
+
+                padding: 15px 20px;
+
+                flex-direction: column;
+
+                gap: 12px;
+
+                align-items: flex-start;
+
+            }
+
+
+            .nav {
+
+                padding: 10px 20px;
+
+            }
+
+
+            .container {
+
+                padding: 20px;
+
+            }
+
+
+            .cards {
+
+                grid-template-columns: 1fr;
+
+            }
+
+        }
+
+    
+        .notification-backdrop{position:fixed;inset:0;background:rgba(15,35,60,.48);z-index:9998;display:flex;align-items:center;justify-content:center;padding:18px}
+        .notification-panel{background:#fff;width:min(620px,96vw);max-height:80vh;overflow:auto;border-radius:16px;box-shadow:0 18px 55px rgba(0,0,0,.25);padding:22px}
+        .notification-panel h2{margin:0 0 6px;color:#17365d}
+        .notification-item{border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin:12px 0;background:#f9fbfe}
+        .notification-item strong{color:#17365d}.notification-item small{color:#64748b}
+        .notification-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+        .notification-actions button{border:0;border-radius:7px;padding:9px 14px;background:#17365d;color:white;font-weight:600;cursor:pointer}
+        .notification-actions .secondary{background:#64748b}
+        @media(max-width:600px){.notification-panel{padding:16px}.notification-backdrop{align-items:flex-start;padding-top:8vh}}
+
+    
+
+        .stage-status-section{background:#fff;border-radius:12px;padding:22px;margin:0 0 25px;box-shadow:0 4px 15px rgba(0,0,0,.06)}
+        .stage-status-section h2{margin:0 0 5px;color:#17365d;font-size:20px}
+        .stage-status-section>p{margin:0 0 16px;color:#64748b;font-size:13px}
+        .stage-status-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+        .stage-status-card{border:1px solid #dce6f1;border-radius:10px;padding:16px;min-width:0}
+        .stage-status-card h3{margin:0 0 7px;color:#17365d;font-size:15px}
+        .stage-total{font-size:13px;color:#64748b;margin-bottom:13px}
+        .stage-status-lines{display:grid;gap:9px}
+        .stage-status-lines>div{display:grid;grid-template-columns:10px 1fr auto;align-items:center;gap:7px;font-size:12px;color:#475569}
+        .stage-status-lines strong{font-size:13px;color:#17365d}
+        .stage-dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+        .pending-dot{background:#d69e2e}.progress-dot{background:#3976b9}.completed-dot{background:#2f855a}.other-dot{background:#94a3b8}
+        @media(max-width:1000px){.stage-status-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+        @media(max-width:560px){.stage-status-grid{grid-template-columns:1fr}}
+
+    
+        /* Summary KPI tiles (red-marked in the supplied reference) remain above
+           the workflow-stage status cards (blue-marked in the supplied reference). */
+        .dashboard-summary-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        .dashboard-summary-cards .card { min-height: 125px; display:flex; flex-direction:column; justify-content:center; }
+        @media (max-width: 1100px) { .dashboard-summary-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 560px) { .dashboard-summary-cards { grid-template-columns: 1fr; } }
+
+
+        /* Approved dashboard design: compact KPI, stage and engagement tiles. */
+        .dashboard-summary-cards .card {border:1px solid #dce6f1;border-radius:14px;min-height:126px;padding:20px 22px;}
+        .dashboard-summary-cards .card:nth-child(1){background:linear-gradient(135deg,#eef6ff,#dcecff)}
+        .dashboard-summary-cards .card:nth-child(2){background:linear-gradient(135deg,#fffbed,#fff4d7)}
+        .dashboard-summary-cards .card:nth-child(3){background:linear-gradient(135deg,#f7f0ff,#eee3ff)}
+        .dashboard-summary-cards .card:nth-child(4){background:linear-gradient(135deg,#effcf1,#e1f8e5)}
+        .dashboard-summary-cards .card h3{font-size:15px;margin-bottom:10px}
+        .dashboard-summary-cards .card .number{font-size:36px}
+        /* Keep Total Users / Active Users aligned like the job KPI cards. */
+        .user-summary-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;max-width:820px;margin:0 0 25px;}
+        .user-summary-cards .user-summary-card{min-height:126px;padding:20px 22px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border:1px solid #dce6f1;border-radius:14px;background:linear-gradient(135deg,#f4f8ff,#e8f0fb);}
+        .user-summary-cards .user-summary-card h3{font-size:15px;margin:0 0 10px;line-height:1.25;}
+        .user-summary-cards .user-summary-card .number{font-size:36px;line-height:1.1;margin:0;color:#17365d;font-weight:800;}
+        @media(max-width:560px){.user-summary-cards{grid-template-columns:1fr;}}
+        .dashboard-visual-section{background:#fff;border:1px solid #e0e8f1;border-radius:14px;padding:20px;margin:0 0 16px;box-shadow:0 4px 15px rgba(0,0,0,.05)}
+        .dashboard-visual-section h2{margin:0 0 14px;color:#17365d;font-size:19px}
+        .dashboard-visual-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+        .dashboard-stage-tile,.engagement-tile{display:flex;align-items:center;gap:13px;min-width:0;border:1px solid #dce6f1;border-radius:11px;padding:13px 15px;text-decoration:none;color:#17365d;transition:transform .18s,box-shadow .18s}
+        .dashboard-stage-tile:hover,.engagement-tile:hover{transform:translateY(-2px);box-shadow:0 6px 15px rgba(23,54,93,.10)}
+        .dashboard-stage-tile .tile-icon,.engagement-tile .tile-icon{width:42px;height:42px;flex:0 0 42px;border-radius:11px;display:grid;place-items:center;font-size:21px;font-weight:800;background:rgba(255,255,255,.72)}
+        .dashboard-stage-tile .tile-label,.engagement-tile .tile-label{font-size:14px;font-weight:750;line-height:1.35;flex:1;min-width:0}
+        .dashboard-stage-tile strong,.engagement-tile strong{font-size:29px;line-height:1;color:#17365d}
+        .stage-preparation{background:linear-gradient(110deg,#eef6ff,#e1efff);border-left:4px solid #1672df}
+        .stage-internal{background:linear-gradient(110deg,#f5efff,#eee5ff);border-left:4px solid #7c3aed}
+        .stage-manager{background:linear-gradient(110deg,#fff5eb,#ffead9);border-left:4px solid #ea580c}
+        .stage-partner{background:linear-gradient(110deg,#effcf1,#e2f8e6);border-left:4px solid #16a34a}
+        .engagement-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+        .engagement-tile{padding:12px;background:#f5f8fc}
+        .engagement-tile .tile-icon{width:36px;height:36px;flex-basis:36px;font-size:17px}
+        .engagement-tile .tile-label{font-size:13px}
+        .engagement-tile strong{font-size:25px}
+        .engagement-tile:nth-child(6n+1){background:#eaf3ff}.engagement-tile:nth-child(6n+2){background:#f2ecff}
+        .engagement-tile:nth-child(6n+3){background:#e7faf1}.engagement-tile:nth-child(6n+4){background:#fff0e5}
+        .engagement-tile:nth-child(6n+5){background:#fceaf0}.engagement-tile:nth-child(6n){background:#f1f3f5}
+        @media(max-width:1100px){.dashboard-visual-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.engagement-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+        @media(max-width:560px){.dashboard-visual-grid,.engagement-grid{grid-template-columns:1fr}}
+
+
+        .dashboard-click-card{display:flex;text-decoration:none;color:inherit;cursor:pointer;transition:transform .18s,box-shadow .18s}
+        .dashboard-click-card:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(23,54,93,.14)!important}
+        .dashboard-stage-tile,.engagement-tile{cursor:pointer}
+        .stage-status-lines .stage-detail-link{display:grid;grid-template-columns:10px 1fr auto;align-items:center;gap:7px;font-size:12px;color:#475569;text-decoration:none;padding:5px 3px;border-radius:6px}
+        .stage-status-lines .stage-detail-link:hover{background:#edf4fc;color:#17365d}
+        .stage-status-lines .stage-detail-link strong{font-size:13px;color:#17365d}
+
+</style>
+
+
+<style>
+/* ============================================================
+   GLOBAL WORKFLOW MANAGEMENT HEADER
+   Shown on every logged-in page
+   ============================================================ */
+.global-workflow-header {
+    background: #17365d;
+    color: #ffffff;
+    min-height: 64px;
+    padding: 14px 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    box-sizing: border-box;
+    width: 100%;
+}
+
+.global-workflow-title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: .3px;
+    white-space: nowrap;
+}
+
+.global-workflow-user-area {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 18px;
+    min-width: 0;
+}
+
+.global-workflow-user {
+    font-size: 14px;
+    font-weight: 600;
+    text-align: right;
+    line-height: 1.4;
+}
+
+.global-workflow-logout {
+    display: inline-block;
+    color: #ffffff;
+    background: transparent;
+    text-decoration: none;
+    border: 1px solid #ffffff;
+    border-radius: 5px;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: all .2s ease;
+}
+
+.global-workflow-logout:hover {
+    background: #ffffff;
+    color: #17365d;
+}
+
+/* Existing page-specific headers are replaced by the common header. */
+body > .header {
+    display: none !important;
+}
+
+body > .topbar {
+    display: none !important;
+}
+
+@media (max-width: 700px) {
+    .global-workflow-header {
+        padding: 12px 16px;
+        flex-wrap: wrap;
+    }
+
+    .global-workflow-title {
+        font-size: 19px;
+    }
+
+    .global-workflow-user-area {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .global-workflow-user {
+        text-align: left;
+        font-size: 12px;
+    }
+}
+</style>
+
+
+<style id="responsive-workflow-ui">
+:root{--wm-navy:#173b67;--wm-navy-dark:#102d50;--wm-bg:#f3f6fb;--wm-border:#dce4ef;--wm-text:#172b45;--wm-muted:#64748b;--wm-radius:14px}
+html{scroll-behavior:smooth} body{font-family:Inter,Segoe UI,Arial,sans-serif!important;background:var(--wm-bg)!important;color:var(--wm-text)}
+.global-workflow-header{background:linear-gradient(115deg,#102d50,#1d4c7e)!important;padding:14px clamp(16px,3vw,36px)!important;min-height:68px;box-shadow:0 3px 14px rgba(15,39,68,.14)}
+.navbar,.nav{background:#fff!important;border-bottom:1px solid var(--wm-border);box-shadow:0 2px 9px rgba(20,45,75,.04);padding:8px clamp(12px,2vw,28px)!important;position:relative;z-index:5}
+.nav-container,.nav{display:flex;align-items:center;gap:8px!important;flex-wrap:wrap}
+.nav-container a,.nav a{display:inline-flex;align-items:center;min-height:38px;padding:8px 12px;margin:0!important;border-radius:9px;color:var(--wm-navy)!important;font-weight:650;white-space:nowrap;transition:background .18s ease,color .18s ease}
+.nav-container a:hover,.nav a:hover{background:#eaf1f9;color:var(--wm-navy-dark)!important}
+.page-container,.container{width:min(100% - 32px,1440px)!important;max-width:1440px!important;margin:clamp(16px,3vw,34px) auto!important;padding:0!important}
+.form-card,.box,.card,.content-card{border:1px solid #e7edf5;border-radius:var(--wm-radius)!important;box-shadow:0 8px 28px rgba(20,45,75,.07)!important;padding:clamp(18px,2.5vw,30px)!important}
+input,select,textarea{border:1px solid #cbd6e4!important;border-radius:9px!important;min-height:40px;max-width:100%;transition:border-color .18s,box-shadow .18s}
+input:focus,select:focus,textarea:focus{outline:none!important;border-color:#477bb2!important;box-shadow:0 0 0 3px rgba(71,123,178,.14)!important}
+button,.btn,.create-button{border-radius:9px!important;transition:transform .15s,box-shadow .15s,background .15s}
+button:hover,.btn:hover,.create-button:hover{box-shadow:0 4px 12px rgba(23,59,103,.16);transform:translateY(-1px)}
+.table-container{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch} table{min-width:760px;border-collapse:separate!important;border-spacing:0} th{position:sticky;top:0;z-index:1} td,th{padding:11px 12px!important}
+@media(max-width:760px){.global-workflow-header{align-items:flex-start;flex-direction:column;gap:10px}.global-workflow-title{white-space:normal;font-size:19px}.global-workflow-user-area{width:100%;justify-content:space-between}.navbar,.nav{flex-wrap:nowrap!important;overflow-x:auto;white-space:nowrap;scrollbar-width:thin}.nav-container{flex-wrap:nowrap!important;overflow-x:auto;white-space:nowrap;width:100%;padding:4px 0}.nav-container a,.nav a{flex:0 0 auto}.page-container,.container{width:calc(100% - 24px)!important;margin:14px auto!important}.form-row{grid-template-columns:1fr!important;gap:12px!important}.form-card,.box{padding:16px!important}.form-group{min-width:0}.table-container{margin-left:-4px;margin-right:-4px}}
+@media(min-width:761px) and (max-width:1100px){.page-container,.container{width:calc(100% - 40px)!important}.nav-container{gap:4px!important}.nav-container a,.nav a{padding:7px 9px;font-size:13px}}
+</style>
+
+<style>
+
+/* Modern responsive workflow-management UI layer */
+:root{--wm-navy:#173b67;--wm-navy-deep:#102d50;--wm-blue:#2563eb;--wm-bg:#f3f6fb;--wm-surface:#fff;--wm-text:#243449;--wm-muted:#64748b;--wm-border:#dbe3ee;--wm-radius:14px;--wm-shadow:0 8px 24px rgba(15,35,60,.065)}
+html{scroll-behavior:smooth}body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif!important;background:var(--wm-bg)!important;color:var(--wm-text)!important;line-height:1.48;-webkit-font-smoothing:antialiased;max-width:100%;overflow-x:hidden}
+header,.header,.topbar,.top{background:linear-gradient(115deg,var(--wm-navy-deep),var(--wm-navy))!important;color:#fff!important}
+header,.header{min-height:64px;gap:16px;flex-wrap:wrap}
+header h1,.header h1,.header h2,.header-title,.top h2{letter-spacing:-.02em}
+.nav,.navbar,.nav-container{background:#fff!important;border-color:var(--wm-border)!important;box-shadow:0 2px 8px rgba(15,35,60,.035);max-width:100%;}
+.nav,.nav-container{display:flex;align-items:center;gap:8px 12px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:thin;scrollbar-color:#9aaec5 #edf2f7;-webkit-overflow-scrolling:touch}
+.nav a,.nav-container a{display:inline-flex;align-items:center;min-height:38px;padding:8px 12px!important;margin:0!important;border-radius:9px;color:var(--wm-navy)!important;font-weight:650;text-decoration:none;transition:background .18s ease,color .18s ease;white-space:nowrap}
+.nav a:hover,.nav-container a:hover{background:#edf4ff;color:var(--wm-blue)!important}
+.page-container,.container,.wrap,main{width:min(100% - 32px,1560px);max-width:1560px;margin:22px auto!important;padding-left:0!important;padding-right:0!important}
+.card,.panel,.form-card,.login-container,.box{background:var(--wm-surface)!important;border:1px solid #e7edf5;border-radius:var(--wm-radius)!important;box-shadow:var(--wm-shadow)!important}
+.card,.panel,.form-card{padding:clamp(16px,2vw,24px)!important}
+h1,h2,h3,.page-title{color:var(--wm-navy);letter-spacing:-.02em}
+p,.muted,.subtitle{color:var(--wm-muted)}
+input:not([type=checkbox]):not([type=radio]),select,textarea{max-width:100%;min-height:40px;border:1px solid #cbd7e5!important;border-radius:9px!important;background:#fff;color:#1e293b;padding:9px 12px;outline:none;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{border-color:#6b9be8!important;box-shadow:0 0 0 3px rgba(37,99,235,.12)!important}
+button,.btn,input[type=submit]{border:0!important;border-radius:9px!important;background:var(--wm-navy)!important;color:#fff!important;padding:10px 16px!important;font-weight:650;cursor:pointer;transition:transform .15s,background .15s,box-shadow .15s;box-shadow:0 2px 5px rgba(23,59,103,.12)}
+button:hover,.btn:hover,input[type=submit]:hover{background:var(--wm-navy-deep)!important;transform:translateY(-1px);box-shadow:0 5px 12px rgba(23,59,103,.16)}
+table{border-collapse:separate!important;border-spacing:0;width:100%;font-size:13.5px}th{background:var(--wm-navy)!important;color:#fff!important;font-weight:650;white-space:nowrap}th,td{padding:11px 12px!important;border-bottom:1px solid var(--wm-border)!important;vertical-align:middle}tbody tr:nth-child(even){background:#f8fafd}tbody tr:hover{background:#f0f6ff}
+.scroll,.table-scroll,.table-responsive,.table-container{max-width:100%;overflow:auto!important;border-radius:10px;scrollbar-width:thin;scrollbar-color:#93a7bf #edf2f7;-webkit-overflow-scrolling:touch}.scroll::-webkit-scrollbar,.table-scroll::-webkit-scrollbar,.table-responsive::-webkit-scrollbar,.table-container::-webkit-scrollbar,.nav::-webkit-scrollbar,.nav-container::-webkit-scrollbar{height:9px;width:9px}.scroll::-webkit-scrollbar-track,.table-scroll::-webkit-scrollbar-track,.table-responsive::-webkit-scrollbar-track,.table-container::-webkit-scrollbar-track,.nav::-webkit-scrollbar-track,.nav-container::-webkit-scrollbar-track{background:#edf2f7;border-radius:99px}.scroll::-webkit-scrollbar-thumb,.table-scroll::-webkit-scrollbar-thumb,.table-responsive::-webkit-scrollbar-thumb,.table-container::-webkit-scrollbar-thumb,.nav::-webkit-scrollbar-thumb,.nav-container::-webkit-scrollbar-thumb{background:#93a7bf;border-radius:99px;border:2px solid #edf2f7}.scroll table,.table-scroll table,.table-responsive table,.table-container table{min-width:850px}
+.grid,.form-row,.form-grid{min-width:0}.grid>*{min-width:0}.field{min-width:0}.metric,.stat-card{border:1px solid #e7edf5!important;border-radius:12px!important;box-shadow:0 4px 14px rgba(15,35,60,.04)}
+.tag,.badge{border-radius:999px!important;padding:4px 10px!important;font-weight:650}
+a{transition:color .15s ease}
+@media(max-width:900px){.page-container,.container,.wrap,main{width:calc(100% - 28px)!important;margin:16px auto!important}.grid{grid-template-columns:1fr!important}.form-row{grid-template-columns:1fr!important}.header,.topbar{padding:14px 18px!important}.nav,.navbar{padding-left:12px!important;padding-right:12px!important}}
+@media(max-width:600px){.page-container,.container,.wrap,main{width:calc(100% - 20px)!important;margin:12px auto!important}.card,.panel,.form-card,.box{padding:14px!important;border-radius:12px!important}.header,.topbar{align-items:flex-start!important}.header h1,.header h2,.header-title,.top h2{font-size:18px!important}.nav,.nav-container{gap:4px!important}.nav a,.nav-container a{font-size:12px!important;padding:7px 9px!important}.grid,.form-row,.form-grid{grid-template-columns:minmax(0,1fr)!important}button,.btn,input[type=submit]{min-height:40px}table{font-size:12px}th,td{padding:9px 10px!important}.login-container{width:calc(100% - 28px)!important;padding:24px!important}}
+
+</style>
+
+<style id="wm-header-contrast-and-hover-fix">
+/* Header contrast and accessible hover states */
+.global-workflow-header{background:linear-gradient(115deg,#102d50 0%,#1d4c7e 100%) !important;color:#ffffff !important;min-height:68px;padding:14px clamp(16px,3vw,36px) !important;display:flex;align-items:center;justify-content:space-between;gap:18px;box-sizing:border-box;width:100%;}
+.global-workflow-header .global-workflow-title,.global-workflow-header h1,.global-workflow-header h2{color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;opacity:1 !important;font-weight:750 !important;letter-spacing:.01em;text-shadow:0 1px 1px rgba(0,0,0,.12);margin:0 !important;}
+.global-workflow-header .global-workflow-user-area,.global-workflow-header .global-workflow-user{color:#ffffff !important;}
+.global-workflow-header .global-workflow-logout{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:8px 16px;border:1px solid rgba(255,255,255,.8);border-radius:9px;color:#ffffff !important;background:rgba(255,255,255,.08);font-weight:700;text-decoration:none;transition:background .18s ease,color .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease;}
+.global-workflow-header .global-workflow-logout:hover{background:#ffffff !important;color:#173b67 !important;border-color:#ffffff;transform:translateY(-1px);box-shadow:0 5px 14px rgba(0,0,0,.18);}
+.nav a,.nav-container a,.navbar a{transition:background-color .18s ease,color .18s ease,box-shadow .18s ease,transform .18s ease !important;}
+.nav a:hover,.nav-container a:hover,.navbar a:hover{background:#e5efff !important;color:#1d4ed8 !important;box-shadow:inset 0 0 0 1px rgba(37,99,235,.12);}
+button,.btn,.small-btn,.create-button,input[type=submit],a.button{transition:background-color .18s ease,color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease !important;}
+button:hover,.btn:hover,.small-btn:hover,.create-button:hover,input[type=submit]:hover,a.button:hover{background:#2563eb !important;color:#ffffff !important;border-color:#2563eb !important;box-shadow:0 5px 13px rgba(37,99,235,.22) !important;transform:translateY(-1px);}
+button:focus-visible,.btn:focus-visible,.small-btn:focus-visible,.create-button:focus-visible,input[type=submit]:focus-visible,a.button:focus-visible,.nav a:focus-visible,.nav-container a:focus-visible{outline:3px solid rgba(59,130,246,.38) !important;outline-offset:2px;}
+button:active,.btn:active,.small-btn:active,.create-button:active,input[type=submit]:active{transform:translateY(0);}
+@media(max-width:760px){.global-workflow-header{align-items:flex-start;flex-direction:column;gap:10px}.global-workflow-header .global-workflow-title{font-size:19px;line-height:1.25}.global-workflow-header .global-workflow-user-area{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}}
+@media(prefers-reduced-motion:reduce){.global-workflow-header *,button,.btn,.small-btn,.create-button,.nav a{transition:none !important;}}
+</style>
+
+
+<style id="workflow-global-header-and-action-polish">
+/* Consistent, high-contrast header across all authenticated pages and roles. */
+.global-workflow-header {
+  background: linear-gradient(115deg,#102d50 0%,#1d4c7e 100%) !important;
+  color:#fff !important; display:flex !important; align-items:center !important;
+  justify-content:space-between !important; gap:18px !important;
+  min-height:68px !important; padding:14px clamp(16px,3vw,36px) !important;
+  width:100% !important; box-sizing:border-box !important;
+}
+.global-workflow-header .global-workflow-title,
+.global-workflow-header h1.global-workflow-title,
+.global-workflow-header .global-workflow-title-wrap,
+.global-workflow-header .global-workflow-subtitle {
+  color:#fff !important; -webkit-text-fill-color:#fff !important;
+  opacity:1 !important; text-shadow:0 1px 2px rgba(0,0,0,.22) !important;
+}
+.global-workflow-header .global-workflow-title {
+  font-size:clamp(19px,2vw,24px) !important; font-weight:800 !important;
+  line-height:1.25 !important; letter-spacing:.02em !important; margin:0 !important;
+}
+.global-workflow-header .global-workflow-user-area {
+  display:flex !important; align-items:center !important; justify-content:flex-end !important;
+  gap:14px !important; min-width:0 !important;
+}
+.global-workflow-header .global-workflow-user,
+.global-workflow-header .global-workflow-user-info,
+.global-workflow-header .global-workflow-user-info strong,
+.global-workflow-header .global-workflow-user-info span,
+.global-workflow-header .user-label,
+.global-workflow-header .user-username {
+  color:#fff !important; -webkit-text-fill-color:#fff !important;
+  opacity:1 !important; font-size:13px !important; font-weight:650 !important;
+  line-height:1.45 !important; text-align:right !important;
+}
+.global-workflow-header .global-workflow-user-info strong {font-weight:800 !important;}
+.global-workflow-header .global-workflow-logout {
+  display:inline-flex !important; align-items:center !important; justify-content:center !important;
+  min-height:40px !important; padding:8px 17px !important; border:1px solid #fff !important;
+  border-radius:9px !important; color:#fff !important; -webkit-text-fill-color:#fff !important;
+  background:rgba(255,255,255,.08) !important; text-decoration:none !important;
+  font-size:13px !important; font-weight:750 !important; white-space:nowrap !important;
+  transition:background .18s ease,color .18s ease,box-shadow .18s ease,transform .18s ease !important;
+}
+.global-workflow-header .global-workflow-logout:hover,
+.global-workflow-header .global-workflow-logout:focus-visible {
+  background:#fff !important; color:#173b67 !important; -webkit-text-fill-color:#173b67 !important;
+  box-shadow:0 5px 14px rgba(0,0,0,.2) !important; transform:translateY(-1px) !important;
+}
+/* One predictable hover treatment for navigation and action controls. */
+.nav a,.nav-container a,.navbar a,.btn,.btn-edit,button,input[type=submit],a.button {
+  transition:background-color .18s ease,color .18s ease,border-color .18s ease,
+             box-shadow .18s ease,transform .18s ease !important;
+}
+.nav a:hover,.nav-container a:hover,.navbar a:hover {
+  background:#e5efff !important; color:#1d4ed8 !important;
+  box-shadow:inset 0 0 0 1px rgba(37,99,235,.14) !important;
+}
+button:hover,.btn:hover,.btn-edit:hover,input[type=submit]:hover,a.button:hover {
+  background:#2563eb !important; color:#fff !important; border-color:#2563eb !important;
+  box-shadow:0 5px 13px rgba(37,99,235,.22) !important; transform:translateY(-1px) !important;
+}
+.btn-danger:hover,.btn-delete-user:hover,
+button[style*="#a32626"]:hover,button[style*="red"]:hover {
+  background:#991b1b !important; color:#fff !important; border-color:#991b1b !important;
+  box-shadow:0 5px 13px rgba(153,27,27,.2) !important;
+}
+button:focus-visible,.btn:focus-visible,.btn-edit:focus-visible,
+.nav a:focus-visible,.nav-container a:focus-visible,.global-workflow-logout:focus-visible {
+  outline:3px solid rgba(59,130,246,.42) !important; outline-offset:2px !important;
+}
+.btn-delete-user {background:#b42332 !important;color:#fff !important;margin-left:5px;}
+@media(max-width:760px){
+ .global-workflow-header{align-items:flex-start !important;flex-direction:column !important;gap:10px !important;}
+ .global-workflow-header .global-workflow-user-area{width:100% !important;justify-content:space-between !important;flex-wrap:wrap !important;}
+ .global-workflow-header .global-workflow-user,.global-workflow-header .global-workflow-user-info{text-align:left !important;}
+}
+@media(prefers-reduced-motion:reduce){.global-workflow-header *,button,.btn,.btn-edit,.nav a{transition:none !important;}}
+</style>
+
+</head>
+
+
+<body>
+{% include '_shared_app_chrome.html' %}
+
+
+<!-- ============================================================
+     COMMON WORKFLOW MANAGEMENT HEADER
+     ============================================================ -->
+<div class="global-workflow-header">
+    <h1 class="global-workflow-title">WORKFLOW MANAGEMENT</h1>
+
+    <div class="global-workflow-user-area">
+        <div class="global-workflow-user">
+            Logged in as:
+            {{ session.get('full_name', session.get('username', 'User')) }}
+            {% if session.get('username') %}
+                ({{ session.get('username') }})
+            {% endif %}
+        </div>
+
+        <a href="{{ url_for('logout') }}" class="global-workflow-logout">
+            Logout
+        </a>
+    </div>
+</div>
+
+
+
+    <!-- =====================================================
+         HEADER
+         ===================================================== -->
+
+    <div class="header">
+
+        <h1>
+            Workflow Management System
+        </h1>
+
+        <a
+            href="/logout"
+            class="logout"
+        >
+            Logout
+        </a>
+
+    </div>
+
+
+    <!-- =====================================================
+         NAVIGATION
+         ===================================================== -->
+
+    <div class="nav">
+
+        <a href="/dashboard">
+            Dashboard
+        </a>
+
+
+        <a href="/my-jobs">
+            My Jobs
+        </a>
+
+
+        {% if "ADMIN" in roles %}
+
+        <a href="/jobs">
+            All Jobs
+        </a>
+
+
+        <a href="/jobs/create">
+            Create Job
+        </a>
+
+
+        <a href="/jobs/upload">
+            Bulk Job Upload
+        </a>
+
+
+        <a href="/users">
+            User Management
+        </a>
+
+        <a href="{{ url_for('client_admin_clients') }}">
+            Client Management
+        </a>
+
+
+        {% endif %}
+
+            <a href="{{ url_for('jobtime.index') }}">Job Workflow &amp; Time Entry</a>
+            {% if 'ADMIN' in (session.get('roles', [])|map('upper')|list) or 'PARTNER' in (session.get('roles', [])|map('upper')|list) %}
+            <a href="{{ url_for('jobtime.timesheet_report') }}">Timesheet Report</a>
+            {% endif %}
+
+            <a href="{{ url_for('docreq.index') }}">Document Requests</a>
+
+    </div>
+
+
+    <!-- =====================================================
+         MAIN CONTENT
+         ===================================================== -->
+
+    <div class="container">
+
+
+        <!-- =================================================
+             WELCOME
+             ================================================= -->
+
+        <div class="welcome">
+
+            <h2>
+                Welcome, {{ full_name }}
+            </h2>
+
+
+            <p>
+
+                Your Role(s):
+
+                <strong>
+
+                    {% if roles %}
+
+                        {{ roles | join(", ") }}
+
+                    {% else %}
+
+                        No Role Assigned
+
+                    {% endif %}
+
+                </strong>
+
+            </p>
+
+        </div>
+
+
+        <!-- =================================================
+             DASHBOARD SUMMARY CARDS
+             ================================================= -->
+
+        <div class="cards dashboard-summary-cards">
+
+
+            <!-- TOTAL JOBS -->
+
+            <a class="card dashboard-click-card" href="{{ url_for('dashboard_details', kind='overall', status='All') }}">
+                <h3>Total Jobs</h3><div class="number">{{ total_jobs }}</div>
+            </a>
+
+
+            <!-- PENDING JOBS -->
+
+            <a class="card dashboard-click-card" href="{{ url_for('dashboard_details', kind='overall', status='Pending') }}">
+                <h3>Not Yet Started</h3><div class="number">{{ pending_jobs }}</div>
+            </a>
+
+
+            <!-- IN PROGRESS -->
+            <a class="card dashboard-click-card" href="{{ url_for('dashboard_details', kind='overall', status='In Progress') }}">
+                <h3>In Progress Jobs</h3><div class="number">{{ in_progress_jobs }}</div>
+            </a>
+
+            <!-- COMPLETED -->
+            <a class="card dashboard-click-card" href="{{ url_for('dashboard_details', kind='overall', status='Completed') }}">
+                <h3>Completed Jobs</h3><div class="number">{{ completed_jobs }}</div>
+            </a>
+
+        </div>
+
+        {% if "ADMIN" in roles %}
+        <div class="user-summary-cards">
+            <a class="card user-summary-card dashboard-click-card" href="{{ url_for('users') }}">
+                <h3>Total Users</h3><div class="number">{{ total_users }}</div>
+            </a>
+            <a class="card user-summary-card dashboard-click-card" href="{{ url_for('users') }}?status=active">
+                <h3>Active Users</h3><div class="number">{{ active_users }}</div>
+            </a>
+        </div>
+        {% endif %}
+
+        {% if "ADMIN" in roles or "PARTNER" in roles %}
+        <section class="dashboard-visual-section" aria-labelledby="inProgressStageTitle">
+            <h2 id="inProgressStageTitle">▰ &nbsp;In Progress Jobs by Workflow Stage</h2>
+            <div class="dashboard-visual-grid">
+                <a class="dashboard-stage-tile stage-preparation" href="{{ url_for('dashboard_details', kind='stage', stage='Preparation', status='In Progress') }}"><span class="tile-icon">▤</span><span class="tile-label">Preparation<br>In Progress</span><strong>{{ stage_summary.get('Preparation', {}).get('In Progress', 0) }}</strong></a>
+                <a class="dashboard-stage-tile stage-internal" href="{{ url_for('dashboard_details', kind='stage', stage='Internal Review', status='In Progress') }}"><span class="tile-icon">⌕</span><span class="tile-label">Internal Review<br>In Progress</span><strong>{{ stage_summary.get('Internal Review', {}).get('In Progress', 0) }}</strong></a>
+                <a class="dashboard-stage-tile stage-manager" href="{{ url_for('dashboard_details', kind='stage', stage='Manager Review', status='In Progress') }}"><span class="tile-icon">♧</span><span class="tile-label">Manager Review<br>In Progress</span><strong>{{ stage_summary.get('Manager Review', {}).get('In Progress', 0) }}</strong></a>
+                <a class="dashboard-stage-tile stage-partner" href="{{ url_for('dashboard_details', kind='stage', stage='Partner Review', status='In Progress') }}"><span class="tile-icon">⇄</span><span class="tile-label">Partner Review<br>In Progress</span><strong>{{ stage_summary.get('Partner Review', {}).get('In Progress', 0) }}</strong></a>
+            </div>
+        </section>
+        {% endif %}
+
+        <section class="dashboard-visual-section" aria-labelledby="engagementSummaryTitle">
+            <h2 id="engagementSummaryTitle">▥ &nbsp;Jobs by Engagement Type</h2>
+            <div class="engagement-grid">
+                {% set engagement_icons = {'Audit':'◇','CRD':'▱','Compilation':'▤','Review':'☑','Tax':'▣','Other':'•••'} %}
+                {% for item in engagement_summary %}
+                <a class="engagement-tile" href="{{ url_for('dashboard_details', kind='engagement', engagement=item.name) }}">
+                    <span class="tile-icon">{{ engagement_icons.get(item.name, '•••') }}</span>
+                    <span class="tile-label">{{ item.name }}</span>
+                    <strong>{{ item.count }}</strong>
+                </a>
+                {% endfor %}
+            </div>
+        </section>
+
+        {% if "PREPARER" not in roles or "ADMIN" in roles or "PARTNER" in roles or "MANAGER" in roles %}
+        <section class="stage-status-section">
+            <h2>Workflow Stage Status</h2>
+            <p>Live job counts by stage and current stage status.</p>
+            <div class="stage-status-grid">
+                {% for stage_name in ['Preparation','Internal Review','Manager Review','Partner Review'] %}
+                {% set stage_counts = stage_summary.get(stage_name, {}) %}
+                <article class="stage-status-card">
+                    <h3>{{ stage_name }}</h3>
+                    <div class="stage-total">{{ stage_counts.get('Pending',0) + stage_counts.get('In Progress',0) + stage_counts.get('Completed',0) + stage_counts.get('Other',0) }} jobs</div>
+                    <div class="stage-status-lines">
+                        <a class="stage-detail-link" href="{{ url_for('dashboard_details', kind='stage', stage=stage_name, status='Pending') }}"><span class="stage-dot pending-dot"></span>Not Yet Started <strong>{{ stage_counts.get('Pending',0) }}</strong></a>
+                        <a class="stage-detail-link" href="{{ url_for('dashboard_details', kind='stage', stage=stage_name, status='In Progress') }}"><span class="stage-dot progress-dot"></span>In Progress <strong>{{ stage_counts.get('In Progress',0) }}</strong></a>
+                        <a class="stage-detail-link" href="{{ url_for('dashboard_details', kind='stage', stage=stage_name, status='Completed') }}"><span class="stage-dot completed-dot"></span>Completed <strong>{{ stage_counts.get('Completed',0) }}</strong></a>
+                        {% if stage_counts.get('Other',0) %}
+                        <div><span class="stage-dot other-dot"></span>Other statuses <strong>{{ stage_counts.get('Other',0) }}</strong></div>
+                        {% endif %}
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- =================================================
+             ADMIN JOB MANAGEMENT
+             ================================================= -->
+
+        {% if "ADMIN" in roles %}
+
+        <div class="admin-section">
+
+            <h3>
+                Job Management
+            </h3>
+
+
+            <p>
+                View and manage all jobs in the workflow.
+            </p>
+
+
+            <a
+                href="/jobs"
+                class="admin-button"
+            >
+                VIEW ALL JOBS
+            </a>
+
+        </div>
+
+        {% endif %}
+
+        <div class="notification-history-wrap">
+<section class="notification-history-card" aria-labelledby="notificationHistoryTitle">
+  <div class="notification-history-heading">
+    <div>
+      <h2 id="notificationHistoryTitle">Notification History</h2>
+      <p>All job assignments, comments and workflow updates sent to you are retained here, including notifications you have already read.</p>
+    </div>
+    <span class="notification-history-count">{{ notification_history|length }} recent</span>
+  </div>
+  {% if notification_history %}
+    <div class="notification-history-list">
+      {% for n in notification_history %}
+        <article class="notification-history-item {% if n[6] %}is-read{% else %}is-unread{% endif %}">
+          <div class="notification-history-main">
+            <div class="notification-history-title-row">
+              <strong>{{ n[3] }}</strong>
+              {% if n[6] %}<span class="notification-state read">✓ Read</span>{% else %}<span class="notification-state unread">● Pending – Please read</span>{% endif %}
+            </div>
+            <p>{{ n[4] }}</p>
+            <small>{% if n[1] %}Job: {{ n[1] }} · {% endif %}{{ n[5].strftime('%m/%d/%Y') if n[5] else '' }}</small>
+          </div>
+          {% if not n[6] %}
+            <form method="post" action="{{ url_for('mark_notifications_read') }}">
+              <input type="hidden" name="notification_id" value="{{ n[0] }}">
+              <button type="submit">Mark as read</button>
+            </form>
+          {% endif %}
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="notification-history-empty">No notifications yet. New job assignments and workflow updates will appear here.</div>
+  {% endif %}
+</section>
+<style>
+.notification-history-wrap{width:100%;max-width:1200px;margin:18px auto 28px;padding:0 30px;}
+.notification-history-card{background:#fff;border:1px solid #e7edf5;border-radius:14px;padding:18px 20px;margin:0;box-shadow:0 4px 16px rgba(23,54,93,.06);}
+.notification-history-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.notification-history-heading h2{margin:0 0 4px;color:#17365d;font-size:18px}
+.notification-history-heading p{margin:0;color:#64748b;font-size:13px;max-width:760px}
+.notification-history-count{background:#eef3f9;color:#17365d;border-radius:20px;padding:5px 10px;font-size:11px;font-weight:700;white-space:nowrap}
+.notification-history-list{display:grid;gap:8px;max-height:300px;overflow-y:auto;padding:2px 6px 2px 2px;scrollbar-width:thin;scrollbar-color:#9aaec5 #edf2f7}
+.notification-history-list::-webkit-scrollbar{width:9px}.notification-history-list::-webkit-scrollbar-track{background:#edf2f7;border-radius:12px}.notification-history-list::-webkit-scrollbar-thumb{background:#9aaec5;border-radius:12px;border:2px solid #edf2f7}
+.notification-history-item{display:flex;align-items:center;justify-content:space-between;gap:14px;border:1px solid #e5ebf3;border-left:3px solid #a7b4c4;border-radius:9px;padding:10px 12px;background:#fff}
+.notification-history-item.is-unread{border-left-color:#2563eb;background:#f7faff}
+.notification-history-main{min-width:0;flex:1}
+.notification-history-title-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap;color:#17365d;font-size:13px}
+.notification-history-item p{margin:4px 0;color:#334155;font-size:13px;overflow-wrap:anywhere;white-space:pre-line}
+.notification-history-item small{color:#64748b;font-size:11px}
+.notification-state{font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px}
+.notification-state.read{background:#dcfce7;color:#166534;border:1px solid #86efac}
+.notification-state.unread{background:#fff7ed;color:#c2410c;border:1px solid #fdba74}
+.notification-history-item form button{border:0;border-radius:7px;padding:7px 10px;background:#17365d;color:#fff;font-weight:600;font-size:11px;cursor:pointer;white-space:nowrap}
+.notification-history-empty{padding:18px;text-align:center;color:#64748b;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:9px;font-size:13px}
+@media(max-width:600px){.notification-history-wrap{padding:0 14px;margin:14px auto 22px}.notification-history-card{padding:14px}.notification-history-item{align-items:flex-start;flex-direction:column}.notification-history-item form{align-self:flex-end}}
+
+/* Unified application layout polish */
+:root { --wm-navy:#173b67; --wm-blue:#24588a; --wm-border:#d8e1ec; --wm-text:#263445; --wm-muted:#64748b; --wm-bg:#f3f6fa; --wm-focus:rgba(36,88,138,.16); }
+html { scroll-behavior:smooth; }
+body { color:var(--wm-text) !important; background:var(--wm-bg) !important; }
+button, input, select, textarea { font:inherit; }
+label { display:block; color:#263b53; font-weight:650; line-height:1.35; margin-bottom:7px; }
+input:not([type=checkbox]):not([type=radio]):not([type=submit]),
+select, textarea {
+  display:block; width:100%; max-width:100%; min-width:0; min-height:42px;
+  padding:10px 12px; border:1px solid #cbd6e2; border-radius:8px;
+  background:#fff; color:#243447; line-height:1.35; box-shadow:0 1px 2px rgba(15,23,42,.025);
+  transition:border-color .15s ease, box-shadow .15s ease;
+}
+textarea { min-height:96px; resize:vertical; }
+input:focus, select:focus, textarea:focus {
+  outline:none; border-color:#3978b7; box-shadow:0 0 0 3px var(--wm-focus);
+}
+input::placeholder, textarea::placeholder { color:#94a3b8; opacity:1; }
+input[type=checkbox], input[type=radio] { accent-color:var(--wm-blue); }
+.form-row, .form-grid, .details-grid, .info-grid {
+  display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px 20px;
+  align-items:start; width:100%;
+}
+.form-group, .group, .field, .filter-group, .filter-field { min-width:0; width:100%; }
+.form-group label, .group label, .field label, .filter-group label, .filter-field label { margin-bottom:7px; }
+.form-group small, .group small, .field small, .help-text { display:block; margin-top:5px; color:var(--wm-muted); line-height:1.45; }
+.grid { display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px 18px; align-items:end; }
+.filters { display:grid !important; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px 18px; align-items:end; }
+.filter-group { display:flex; flex-direction:column; gap:0; }
+button, .btn, input[type=submit], input[type=button] {
+  min-height:40px; border-radius:8px; font-weight:650; cursor:pointer;
+  transition:background .15s ease, box-shadow .15s ease, transform .15s ease;
+}
+button:hover, .btn:hover, input[type=submit]:hover, input[type=button]:hover {
+  filter:brightness(1.08); box-shadow:0 3px 9px rgba(23,59,103,.16);
+}
+.card, .form-card, .panel, .container > .card, .page-container > .card {
+  border:1px solid #e3eaf2; border-radius:12px; box-shadow:0 5px 20px rgba(15,35,60,.055);
+}
+.page-container, .container, main { min-width:0; }
+.table-wrap, .table-responsive, .jobs-table-scroll, .table-container, .report-table-wrap {
+  max-width:100%; overflow-x:auto; overscroll-behavior-x:contain; border-radius:8px;
+}
+table { border-collapse:separate; border-spacing:0; }
+th { white-space:nowrap; }
+td { vertical-align:middle; }
+.header, .top { box-shadow:0 2px 9px rgba(15,35,60,.12); }
+.navbar, .nav { box-shadow:0 1px 3px rgba(15,35,60,.035); }
+a { text-underline-offset:3px; }
+@media (max-width:900px) {
+  .grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+  .form-row, .form-grid, .details-grid, .info-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+  .page-container, .container, main { padding-left:14px !important; padding-right:14px !important; }
+}
+@media (max-width:620px) {
+  .grid, .form-row, .form-grid, .details-grid, .info-grid, .filters {
+    grid-template-columns:minmax(0,1fr) !important;
+  }
+  .header, .top { padding:14px 16px !important; }
+  .navbar, .nav { padding-left:14px !important; padding-right:14px !important; }
+  .form-card, .card, .panel { padding:16px !important; }
+  button, .btn { max-width:100%; }
+}
+
+
+/* Uniform 2-field / 3-field form rows across the application */
+.form-row, .form-grid, .details-grid, .info-grid {
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  gap:18px 20px !important;
+  align-items:start !important;
+}
+.form-row:has(> .group:nth-child(3)):not(:has(> .group:nth-child(4))),
+.form-row:has(> .form-group:nth-child(3)):not(:has(> .form-group:nth-child(4))),
+.form-grid:has(> .form-group:nth-child(3)):not(:has(> .form-group:nth-child(4))) {
+  grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+}
+.form-row > .group, .form-row > .form-group,
+.form-grid > .group, .form-grid > .form-group {
+  width:100% !important; min-width:0 !important; margin:0 !important;
+}
+.form-row input, .form-row select, .form-row textarea,
+.form-grid input, .form-grid select, .form-grid textarea {
+  width:100% !important; min-width:0 !important; max-width:100% !important;
+}
+.form-row > .group:empty, .form-row > .form-group:empty { display:none !important; }
+@media (max-width:900px) {
+  .form-row:has(> .group:nth-child(3)):not(:has(> .group:nth-child(4))),
+  .form-row:has(> .form-group:nth-child(3)):not(:has(> .form-group:nth-child(4))),
+  .form-grid:has(> .form-group:nth-child(3)):not(:has(> .form-group:nth-child(4))) {
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  }
+}
+@media (max-width:620px) {
+  .form-row, .form-grid, .details-grid, .info-grid {
+    grid-template-columns:minmax(0,1fr) !important;
+  }
+}
+
+
+/* Field-wise alignment only — preserve each page's existing navigation and menu design */
+:root{--wm-field-border:#cbd7e4;--wm-field-text:#26384d;--wm-field-muted:#65758a}
+.form-row,.form-grid,.details-grid,.info-grid,.filters,.grid,.client-info,.stats-grid,.metrics-grid{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  column-gap:18px!important;row-gap:16px!important;align-items:start!important;width:100%;min-width:0
+}
+/* Two-field rows remain balanced as two equal columns; three-field rows use three equal columns. */
+.form-row:not(:has(> :nth-child(3))),
+.details-grid:not(:has(> :nth-child(3))),
+.info-grid:not(:has(> :nth-child(3))){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.form-row:has(> :only-child){grid-template-columns:minmax(0,1fr)!important}
+.form-row>*,.form-grid>*,.details-grid>*,.info-grid>*,.filters>*,.grid>*,.client-info>*,.stats-grid>*,.metrics-grid>*{min-width:0!important;width:100%;max-width:100%}
+.form-row label,.form-grid label,.filters label,.grid label{display:block;margin:0 0 7px;font-weight:650;line-height:1.35;color:#30445d}
+.form-row input:not([type=checkbox]):not([type=radio]),.form-row select,.form-row textarea,
+.form-grid input:not([type=checkbox]):not([type=radio]),.form-grid select,.form-grid textarea,
+.filters input:not([type=checkbox]):not([type=radio]),.filters select,.filters textarea,
+.grid input:not([type=checkbox]):not([type=radio]),.grid select,.grid textarea{
+  display:block;width:100%!important;max-width:100%;min-width:0;min-height:42px;
+  box-sizing:border-box;padding:10px 12px;border:1px solid var(--wm-field-border);
+  border-radius:8px;background:#fff;color:var(--wm-field-text);font:inherit
+}
+.form-row textarea,.form-grid textarea{min-height:100px;resize:vertical}
+.form-row input:focus,.form-row select:focus,.form-row textarea:focus,
+.form-grid input:focus,.form-grid select:focus,.form-grid textarea:focus,
+.filters input:focus,.filters select:focus,.grid input:focus,.grid select:focus{
+  outline:none;border-color:#4d86bd;box-shadow:0 0 0 3px rgba(77,134,189,.14)
+}
+.form-row small,.form-grid small,.filters small,.help-text{display:block;margin-top:5px;color:var(--wm-field-muted);line-height:1.45}
+.form-row h2,.form-row h3,.form-grid h2,.form-grid h3,.filters h2,.filters h3,.grid h2,.grid h3{grid-column:1/-1}
+fieldset,.roles-box,.role-box,.description-group,.full-width,.form-section-full{grid-column:1/-1;min-width:0}
+textarea,.description-field{max-width:100%}
+.card,.box,.panel,.form-card{min-width:0}
+table{max-width:100%}
+@media(min-width:621px) and (max-width:950px){
+ .form-row,.form-grid,.details-grid,.info-grid,.filters,.grid,.client-info,.stats-grid,.metrics-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .form-row:not(:has(> :nth-child(3))){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:620px){
+ .form-row,.form-grid,.details-grid,.info-grid,.filters,.grid,.client-info,.stats-grid,.metrics-grid{grid-template-columns:minmax(0,1fr)!important;gap:13px!important}
+ .form-row>*:not(:has(textarea)),.form-grid>*{grid-column:auto}
+ fieldset,.roles-box,.role-box,.description-group,.full-width,.form-section-full{grid-column:1/-1}
+}
+
+</style>
+        </div>
+
+    </div>
+
+
+
+
+
+{% if notifications %}
+<div class="notification-backdrop" id="notificationPopup" role="dialog" aria-modal="true" aria-labelledby="notificationTitle">
+  <section class="notification-panel">
+    <h2 id="notificationTitle">Unread notifications ({{ notifications|length }})</h2>
+    <p>These job assignments and workflow updates are unread and pending your acknowledgement. Select “Mark as read” after reviewing each notification.</p>
+    {% for n in notifications %}
+      <article class="notification-item">
+        <strong>{{ n[3] }}</strong>
+        <span class="notification-state unread" style="display:inline-block;margin:6px 0">● Pending – Please read</span>
+        <div style="white-space:pre-line;overflow-wrap:anywhere">{{ n[4] }}</div>
+        <small>{{ n[1] or '' }}{% if n[5] %} · {{ n[5].strftime('%m/%d/%Y') }}{% endif %}</small>
+        <div class="notification-actions">
+          <form method="post" action="{{ url_for('mark_notifications_read') }}">
+            <input type="hidden" name="notification_id" value="{{ n[0] }}">
+            <button type="submit">Mark as read</button>
+          </form>
+        </div>
+      </article>
+    {% endfor %}
+    <div class="notification-actions">
+      <form method="post" action="{{ url_for('mark_notifications_read') }}">
+        <input type="hidden" name="notification_id" value="all">
+        <button type="submit" class="secondary">Mark all as read</button>
+      </form>
+      <button type="button" class="secondary" onclick="document.getElementById('notificationPopup').remove()">Close</button>
+    </div>
+  </section>
+</div>
+{% endif %}
+
+
+
+</body>
+
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Daily Time</title>
+<style>
+body{margin:0;background:#f3f6fa;color:#24364b;font-family:Arial,sans-serif}
+.page{max-width:1250px;margin:28px auto;padding:0 20px}
+.panel,.kpi{background:#fff;border:1px solid #e0e8f1;border-radius:12px;box-shadow:0 4px 14px rgba(20,45,75,.05);padding:22px;margin-bottom:18px}
+h1,h2{color:#173b67;margin:0 0 10px}.muted{color:#64748b;font-size:13px;line-height:1.5}
+.filter{display:flex;align-items:end;gap:12px;flex-wrap:wrap}.filter label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
+input{padding:10px 12px;border:1px solid #cbd7e4;border-radius:7px;font:inherit}
+button,.btn{display:inline-block;background:#173b67;color:white;border:0;border-radius:7px;padding:10px 14px;text-decoration:none;font-weight:700;cursor:pointer}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.kpi span{display:block;color:#64748b;font-size:13px}.kpi strong{display:block;color:#173b67;font-size:25px;margin-top:8px}
+table{width:100%;border-collapse:collapse;min-width:760px}th{background:#173b67;color:#fff;text-align:left}th,td{padding:11px 12px;border-bottom:1px solid #e1e8f0;font-size:13px}tbody tr:nth-child(even){background:#f7f9fc}.scroll{overflow-x:auto}.empty{padding:24px;text-align:center;background:#f7f9fc;border-radius:8px;color:#64748b}
+.billing-table{max-width:620px}.billing-table td:last-child,.billing-table th:last-child{text-align:right}.total-row{font-weight:800;background:#eef3f9!important}
+@media(max-width:800px){.kpis{grid-template-columns:1fr}}@media(max-width:520px){.page{padding:0 12px}}
+</style>
+</head><body>
+{% include "_shared_app_chrome.html" %}
+<main class="page">
+<section class="panel">
+<h1>My Daily Time</h1>
+<p class="muted">Review the time you personally recorded on a selected day. This page is private to your login; Admin and Partner overall reporting remains in Timesheet Report.</p>
+<form method="get" class="filter">
+<div><label for="work_date">Select work date</label><input type="date" id="work_date" name="work_date" value="{{ selected_date.isoformat() }}" aria-label="Select work date" required style="min-width:220px;cursor:pointer;color-scheme:light"><span class="muted" style="display:block;margin-top:5px">Choose a date using the calendar control.</span></div>
+<button type="submit">View Daily Time</button>
+</form>
+</section>
+<section class="panel" style="border-left:5px solid #1d4ed8">
+<h2>Working Hours – {{ 'Seasonal' if working_season == 'SEASONAL' else 'Non-Seasonal' }} Standard</h2>
+<p class="muted">Working hours: <strong>{{ '%.2f'|format(daily_required_hours) }} hours</strong> · Total booked: <strong>{{ '%.2f'|format(totals[1] or 0) }} hours</strong> · Remaining: <strong>{{ '%.2f'|format(daily_remaining_hours) }} hours</strong>.</p>
+</section>
+<section class="kpis">
+<div class="kpi"><span>Total entries</span><strong>{{ totals[0] }}</strong></div>
+<div class="kpi"><span>Total hours recorded</span><strong>{{ '%.2f'|format(totals[1] or 0) }}</strong></div>
+</section>
+<section class="panel">
+<h2>Hours by Billing Type – {{ selected_date.strftime('%m/%d/%Y') }}</h2>
+<p class="muted">Totals are grouped using the billing types actually selected in your time entries for this date.</p>
+{% if billing_totals %}
+<div class="scroll"><table class="billing-table"><thead><tr><th>Billing Type</th><th>Entries</th><th>Total Hours</th></tr></thead><tbody>
+{% for b in billing_totals %}<tr><td>{{ b[0] }}</td><td>{{ b[1] }}</td><td>{{ '%.2f'|format(b[2] or 0) }}</td></tr>{% endfor %}
+<tr class="total-row"><td>Total</td><td>{{ totals[0] }}</td><td>{{ '%.2f'|format(totals[1] or 0) }}</td></tr>
+</tbody></table></div>
+{% else %}<div class="empty">No billing activity recorded for this date.</div>{% endif %}
+</section>
+<section class="panel">
+<h2>Detailed Time Entries – {{ selected_date.strftime('%m/%d/%Y') }}</h2>
+<p class="muted">{{ employee_name }} · Each row represents one individual time entry. Use the action link to continue entering time against the selected job or internal activity.</p>
+{% if entries %}
+<div class="scroll"><table><thead><tr><th>Job ID</th><th>Job / Association</th><th>Engagement</th><th>Activity / Stage</th><th>Description</th><th>Hours</th><th>Billing Type</th><th>Action</th></tr></thead><tbody>
+{% for e in entries %}
+<tr><td>{{ e[1] }}</td><td>{{ e[2] }}</td><td>{{ e[3] or '-' }}</td><td>{{ e[4] }}</td><td>{{ e[5] or '-' }}</td><td>{{ '%.2f'|format(e[6] or 0) }}</td><td>{{ e[7] }}</td><td>{% if e[1] == '—' %}<a class="btn" href="{{ url_for('jobtime.index', work_date=selected_date.isoformat()) + '#internal-leave-entry-panel' }}">Open Internal Time</a>{% else %}<a class="btn" href="{{ url_for('jobtime.index', selected=e[1], work_date=selected_date.isoformat()) }}#time-entry-panel">Open Job &amp; Add Time</a>{% endif %}</td></tr>
+{% endfor %}
+</tbody></table></div>
+{% else %}<div class="empty">No time entries were recorded by you on this date.</div>{% endif %}
+</section>
+</main><script>
+(function(){
+  const booked = Number({{ (totals[1] or 0)|tojson }} || 0);
+  const target = Number({{ daily_required_hours|tojson }} || 0);
+  const remaining = Math.max(0, target - booked);
+  if ({{ show_daily_reminder|tojson }} && target > 0 && remaining > 0.001) {
+    window.addEventListener('load', function(){
+      alert('Daily time reminder for {{ selected_date.strftime("%m/%d/%Y") }}\nCompany standard: ' + target.toFixed(2) + ' hours ({{ 'Seasonal' if working_season == 'SEASONAL' else 'Non-Seasonal' }}).\nBooked so far: ' + booked.toFixed(2) + ' hours.\nPlease record the remaining ' + remaining.toFixed(2) + ' hours.');
+    });
+  }
+})();
+</script>
+</body></html>

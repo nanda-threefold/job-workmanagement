@@ -1,0 +1,71 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Job Document Requests</title><style>
+body{font-family:Arial;background:#f4f7fb;margin:0;color:#243247}.header{background:#17365d;color:white;padding:18px 28px}
+main{max-width:1100px;margin:25px auto;padding:0 18px}.panel,.request{background:white;border-radius:9px;padding:20px;margin:16px 0;box-shadow:0 2px 10px #0000000c}
+label{display:block;font-weight:bold;margin:12px 0 6px}textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:5px;box-sizing:border-box;min-height:120px}
+button,.btn{background:#17365d;color:white;padding:10px 15px;border:0;border-radius:5px;cursor:pointer;text-decoration:none;display:inline-block;margin:6px 4px 4px 0}
+.muted{color:#64748b;font-size:13px}.status{font-weight:bold;color:#805500}.msg{padding:10px;background:#eaf4ff;border-radius:5px;margin:10px 0}.listbox{white-space:pre-wrap;line-height:1.65;background:#f8fafc;border:1px solid #e5e7eb;padding:13px;border-radius:6px}
+h4{margin-bottom:5px}
+</style></head><body>
+{% include '_shared_app_chrome.html' %}
+<div class="header"><h2>Document Requests – {{ job[0] }} | {{ job[1] }}</h2></div><main>
+<p><a href="{{ url_for('docreq.index') }}">← Job Selection</a> &nbsp; <a href="{{ url_for('dashboard') }}">Dashboard</a></p>
+<div class="panel"><h3>Selected Job</h3><p><b>Job ID:</b> {{ job[0] }} &nbsp; <b>Job Name:</b> {{ job[1] }}</p>
+<p><b>Year End:</b> {{ job[2] or '-' }} &nbsp; <b>Engagement Type:</b> {{ job[3] or '-' }}</p><p><b>Client Contact:</b> {{ job[8] or job[9] or 'Not linked' }}</p></div>
+{% with messages=get_flashed_messages(with_categories=true) %}{% for category,message in messages %}<div class="msg">{{ message }}</div>{% endfor %}{% endwith %}
+{% if 'PREPARER' in roles or 'INTERNAL_REVIEWER' in roles or 'ADMIN' in roles %}
+<div class="panel"><h3>Create Document / Information Request</h3><form method="post">
+<label>Document request details</label><textarea name="request_details" required placeholder="Enter the complete list of documents and information required from the client. Add each item on a separate line."></textarea>
+<button type="submit">Submit for Internal Review</button></form></div>{% endif %}
+<h3>Document Request History</h3>
+{% for r in requests_list %}
+<div class="request">
+<h3>Request #{{ r[0] }}</h3><p class="status">{{ r[5] }}</p>
+<h4>Original request submitted by Preparer</h4><div class="listbox">{{ r[1] }}</div>
+<p class="muted">Created by {{ r[3] or ('User '+r[2]|string) }} on {{ r[4] }}</p>
+
+{% if r[12] %}
+<h4>Internal Reviewer-approved request list</h4><div class="listbox">{{ r[12] }}</div>
+<p class="muted">Internal Reviewer: {{ r[7] or 'Assigned Reviewer' }}{% if r[8] %} · Reviewer comment: {{ r[8] }}{% endif %}</p>
+{% endif %}
+
+{% if can_review and r[5] in ['Awaiting Internal Review','Returned to Preparer'] %}
+<form method="post" action="{{ url_for('docreq.review_request',request_id=r[0]) }}">
+<h4>Internal Reviewer – edit the actual document request list</h4>
+<p class="muted">Edit the text below to create the revised list. This becomes the version passed to Manager / Partner / Admin. The original preparer request remains preserved above.</p>
+<label>Revised document request details</label><textarea name="internal_review_details" required>{{ r[12] or r[1] }}</textarea>
+<label>Reviewer comment (optional – internal note only)</label><textarea name="reviewer_comment" style="min-height:65px">{{ r[8] or '' }}</textarea>
+<button name="action" value="approve">Approve & Send to Management Review</button><button name="action" value="return">Return to Preparer</button>
+</form>
+{% endif %}
+
+{% if r[5]=='Awaiting Management Review' %}
+<h4>Management / Partner / Admin review – proposed final list</h4>
+<div class="listbox">{{ r[13] or r[12] or r[1] }}</div>
+{% if can_management_review %}
+<form method="post" action="{{ url_for('docreq.management_review_request',request_id=r[0]) }}">
+<label>Final document request list (edit if required)</label>
+<textarea name="final_request_details" required>{{ r[13] or r[12] or r[1] }}</textarea>
+<label>Management review comment (optional)</label><textarea name="management_comment" style="min-height:65px">{{ r[16] or '' }}</textarea>
+<button name="action" value="save">Save Review Changes</button>
+<button name="action" value="send">Approve Final List & Send to Client</button>
+</form>
+{% else %}
+<p class="muted">Awaiting review by Manager, Partner or Admin.</p>
+{% endif %}
+{% endif %}
+
+{% if r[5]=='Sent to Client' %}
+<h4>Final list sent to Client Portal</h4><div class="listbox">{{ r[13] or r[12] or r[1] }}</div>
+<p class="muted">
+Client Contact: {{ r[9] or job[8] or job[9] }} · Sent: {{ r[10] }}<br>
+Approved by: <b>{{ r[15] or ('User ' ~ (r[14]|string if r[14] else 'Unknown')) }}</b>
+· Sent to Client by: <b>{{ r[18] or ('User ' ~ (r[17]|string if r[17] else 'Unknown')) }}</b>
+</p>
+{% endif %}
+{% if r[11] %}
+<div class="msg"><b>Client response:</b> {{ r[19] or 'No response recorded yet' }}{% if r[20] %}<br><span class="muted">Client update: {{ r[20] }} · {{ r[21] }}</span>{% endif %}</div>
+{% endif %}
+</div>
+{% else %}<div class="request">No document requests have been raised for this job.</div>{% endfor %}
+</main></body></html>

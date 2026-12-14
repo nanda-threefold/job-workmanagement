@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Client / Job Master</title>
+<style>
+body{margin:0;background:#f3f6fa;color:#24364b;font:14px Arial,sans-serif}.page{max-width:1250px;margin:24px auto;padding:0 18px}
+.card{background:#fff;border:1px solid #e0e8f1;border-radius:12px;padding:22px;margin-bottom:18px;box-shadow:0 4px 14px rgba(20,45,75,.05)}
+h1,h2{color:#173b67;margin:0 0 12px}.muted{color:#64748b;font-size:13px;line-height:1.5}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.job-master-form{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important;align-items:end!important;width:100%;min-width:0}.job-master-form>div{min-width:0}.job-master-form input,.job-master-form select{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box}.job-master-form label{margin:0 0 6px}
+label{display:block;font-weight:700;margin-bottom:6px}input,select{width:100%;padding:10px;border:1px solid #cbd7e4;border-radius:7px;font:inherit}
+button,.btn{border:0;border-radius:7px;padding:10px 16px;background:#173b67;color:white;text-decoration:none;font-weight:700;cursor:pointer}
+.success{background:#e7f6ec;color:#087443;padding:10px;border-radius:7px;margin:10px 0}.error{background:#fdeaea;color:#a40000;padding:10px;border-radius:7px;margin:10px 0}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:700px}th{background:#173b67;color:#fff;text-align:left}th,td{padding:11px;border-bottom:1px solid #dce4ee}
+@media(max-width:850px){.grid,.job-master-form{grid-template-columns:repeat(2,minmax(0,1fr))!important}}@media(max-width:560px){.grid,.job-master-form{grid-template-columns:1fr!important}}
+</style></head><body>
+{% include "_shared_app_chrome.html" %}
+<main class="page">
+<section class="card"><h1>Client / Job Master</h1>
+<p class="muted">Maintain reusable job identity details here. These details can be selected in Create Job to automatically populate Job ID, Job Name, Engagement Type and Year End. A duplicate is rejected only when all four fields match an existing master record or job; a difference in any one field is accepted.</p>
+{% if request.args.get('success') %}<div class="success">{{ request.args.get('success') }}</div>{% endif %}
+{% if message %}<div class="success">{{ message }}</div>{% endif %}
+{% if error or request.args.get('error') %}<div class="error">{{ error or request.args.get('error') }}</div>{% endif %}
+<form method="post" class="job-master-form">
+<div><label>Job ID</label><input name="job_id" required></div>
+<div><label>Job Name</label><input name="job_name" required></div>
+<div><label>Engagement Type</label><select name="engagement_type" required><option value="">Select</option>{% for x in ['Audit','Tax','Compilation','CRD','Review'] %}<option>{{ x }}</option>{% endfor %}</select></div>
+<div><label>Year End</label><input name="year_end" placeholder="MM/DD/YYYY or YYYY - YYYY" required></div>
+<div style="grid-column:1/-1"><button type="submit">Save Client / Job Details</button></div>
+</form></section>
+<section class="card"><h2>Bulk Excel Upload</h2><p class="muted">Upload an .xlsx file with exactly these required headers: Job ID, Job Name, Engagement Type, Year End. Exact four-field duplicates are skipped; rows differing in at least one field are accepted.</p>
+<p><a class="btn" href="{{ url_for('client_job_master_template') }}">Download Excel Template</a></p>
+<form method="post" action="{{ url_for('client_job_master_bulk_upload') }}" enctype="multipart/form-data"><input type="file" name="excel_file" accept=".xlsx" required style="max-width:420px"><button type="submit">Upload Excel</button></form>
+</section>
+<section class="card"><h2>Created Client / Job Details ({{ rows|length }})</h2><div class="table-wrap"><table><thead><tr><th>Job ID</th><th>Job Name</th><th>Engagement Type</th><th>Year End</th><th>Created On</th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r[1] }}</td><td>{{ r[2] }}</td><td>{{ r[3] }}</td><td>{{ r[4] }}</td><td>{{ r[5]|date_us }}</td></tr>{% else %}<tr><td colspan="5">No master details created yet.</td></tr>{% endfor %}
+</tbody></table></div></section></main></body></html>

@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timesheet Report</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#263445;font:14px Arial,sans-serif}
+.top{background:#17365d;color:#fff;padding:18px 28px}.top h2{margin:0}
+.nav{background:#fff;padding:12px 28px;border-bottom:1px solid #dce3eb;display:flex;gap:20px;flex-wrap:wrap}
+.nav a{color:#17365d;text-decoration:none;font-weight:bold}.nav a.active{color:#2563a6}
+main{max-width:1600px;margin:22px auto;padding:0 18px}.search-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.search-card{border:1px solid #dce6f1;border-radius:10px;padding:16px;background:#fbfdff;display:flex;flex-direction:column;gap:13px}
+.search-card h3{margin:0;color:#173b67;font-size:16px}
+.date-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.search-card .actions{margin-top:auto;flex-wrap:wrap}
+
+.panel{background:#fff;padding:20px;border-radius:12px;margin-bottom:18px;box-shadow:0 3px 14px rgba(0,0,0,.05);border:1px solid #e3eaf2}
+h3{margin:0 0 14px;color:#173b67}
+.filters{display:grid;grid-template-columns:2fr 1.4fr 1fr 1fr auto auto;gap:12px;align-items:end}
+label{display:block;font-weight:650;margin:0 0 6px;color:#42546a}
+input,select{width:100%;padding:10px 11px;border:1px solid #cbd6e2;border-radius:7px;background:#fff;color:#263445}
+button,.button{display:inline-block;border:0;border-radius:7px;padding:11px 18px;background:#173b67;color:#fff;font-weight:bold;text-decoration:none;cursor:pointer}
+.reset{background:#e9eef4;color:#173b67}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kpi{border:1px solid #e2eaf3;border-radius:10px;padding:15px;background:#fff}
+.kpi span{display:block;color:#64748b;font-weight:650;font-size:12px;margin-bottom:8px}.kpi strong{font-size:23px;color:#173b67}
+.table-wrap{overflow:auto;max-height:440px;border:1px solid #e2eaf3;border-radius:8px}table{width:100%;border-collapse:collapse;min-width:900px;font-size:13px}
+th{background:#173b67;color:#fff;text-align:left;padding:11px 10px;white-space:nowrap;position:sticky;top:0;z-index:2}
+td{padding:10px;border-bottom:1px solid #dce4ee;vertical-align:top}
+tbody tr:nth-child(even){background:#f6f9fc}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.muted{color:#64748b;font-size:12px;margin:-5px 0 14px}
+.empty{text-align:center;color:#64748b;padding:24px}
+.actions{display:flex;gap:8px}
+@media(max-width:1050px){.filters{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){.search-options,.date-fields,.filters,.kpis{grid-template-columns:1fr}.top{padding:16px}.nav{padding:12px 16px;gap:12px}main{padding:0 10px}.panel{padding:14px}}
+.chart-link{display:block;color:inherit;text-decoration:none;border-radius:7px;padding:3px 5px;margin:-3px -5px}.chart-link:hover{background:#eef5fc;outline:1px solid #c7d9ec}.chart-link:focus{outline:2px solid #3976b9}\n@media print{.nav,.filters,.actions{display:none!important}body{background:#fff}.panel{box-shadow:none;break-inside:avoid}main{max-width:none;margin:0}}
+
+.chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.chart-card{border:1px solid #e1e9f2;border-radius:11px;padding:16px;background:#fff;min-width:0}
+.chart-card h4{margin:0 0 5px;color:#173b67;font-size:15px}
+.chart-note{color:#64748b;font-size:12px;margin:0 0 14px}
+.donut-layout{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.donut{width:176px;height:176px;max-width:45vw;border-radius:50%;position:relative;flex:0 0 auto;background:conic-gradient(#3976b9 0% {{ billable_pct|round(2) }}%,#d69e2e {{ billable_pct|round(2) }}% {{ (billable_pct + nonbillable_pct)|round(2) }}%,#94a3b8 {{ (billable_pct + nonbillable_pct)|round(2) }}% 100%)}
+.donut:after{content:"";position:absolute;inset:27px;border-radius:50%;background:#fff}
+.donut-center{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#173b67;font-weight:700}
+.donut-center strong{font-size:25px}.donut-center span{font-size:11px;color:#64748b}
+.legend{display:flex;flex-direction:column;gap:10px}.legend-row{display:flex;align-items:center;gap:8px;color:#475569;font-size:13px}.swatch{width:11px;height:11px;border-radius:3px;display:inline-block;flex:0 0 auto}.green{background:#2f855a}.amber{background:#d69e2e}.blue{background:#3976b9}.slate{background:#94a3b8}
+.chart-list{display:flex;flex-direction:column;gap:12px;max-height:300px;overflow-y:auto;padding-right:6px}.chart-row{display:grid;grid-template-columns:minmax(100px,145px) 1fr 65px;align-items:center;gap:10px}.chart-label{font-size:12px;color:#475569;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chart-value{text-align:right;font-size:12px;font-weight:700;color:#173b67;font-variant-numeric:tabular-nums}
+.bar-track{height:15px;border-radius:10px;background:#edf2f7;overflow:hidden;display:flex}.bar-billable{height:100%;background:#3976b9}.bar-nonbillable{height:100%;background:#d69e2e}.bar-total{height:100%;background:#3976b9}
+.activity-track{height:13px;background:#edf2f7;border-radius:10px;overflow:hidden}.activity-fill{height:100%;background:#3976b9;border-radius:10px}
+.trend-chart{height:190px;display:flex;align-items:flex-end;gap:7px;padding:10px 4px 24px;border-bottom:1px solid #dbe4ef;overflow-x:auto}
+.trend-col{height:100%;min-width:24px;flex:1;display:flex;align-items:flex-end;justify-content:center;position:relative}
+.trend-stack{width:min(100%,32px);display:flex;flex-direction:column;justify-content:flex-end;border-radius:5px 5px 0 0;overflow:hidden}
+.trend-billable{background:#3976b9}.trend-nonbillable{background:#d69e2e}
+.trend-date{position:absolute;bottom:-21px;font-size:10px;color:#64748b;white-space:nowrap;transform:rotate(-35deg);transform-origin:center}
+.chart-empty{color:#64748b;text-align:center;padding:25px;font-size:13px}
+@media(max-width:900px){.chart-grid{grid-template-columns:1fr}}
+@media(max-width:650px){.chart-row{grid-template-columns:95px 1fr 55px;gap:6px}.donut-layout{justify-content:center}.chart-card{padding:13px}}
+
+</style>
+</head>
+<body>
+{% include '_shared_app_chrome.html' %}
+
+<header class="top"><h2>Timesheet Report</h2></header>
+<nav class="nav" aria-label="Main navigation">
+<a href="{{ url_for('dashboard') }}">Main Dashboard</a>
+<a href="{{ url_for('all_jobs') }}">All Jobs</a>
+<a href="{{ url_for('my_jobs') }}">My Jobs</a>
+<a href="{{ url_for('jobtime.index') }}">Job Workflow &amp; Time Entry</a>
+<a href="{{ url_for('jobtime.reports') }}">Workstream Reports</a>
+<a class="active" href="{{ url_for('jobtime.timesheet_report') }}">Timesheet Report</a>
+<a href="{{ url_for('jobtime.stage_budget_overrun') }}">Stage Budget Overrun</a>
+</nav>
+<main>
+{% if filters.mode == 'team' and filters.team_member or filters.mode == 'job' and filters.job_search or filters.activity_search %}
+<section class="panel" style="padding:12px 16px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+  <div><strong>Filtered Timesheet Details</strong><div class="muted" style="margin:4px 0 0">Reviewing the selected employee, job or activity.</div></div>
+  <a class="button" href="{{ url_for('jobtime.timesheet_report') }}">← Back to Timesheet Report</a>
+</section>
+{% endif %}
+<section class="panel">
+<h3>Timesheet Search</h3>
+<p class="muted">Choose one search method at a time. Search by job/association, or switch to team-member analysis. The two search methods are independent.</p>
+<div class="search-options">
+  <form method="get" action="{{ url_for('jobtime.timesheet_report') }}" class="search-card">
+    <input type="hidden" name="mode" value="job">
+    <h3>Search by Job / Association</h3>
+    <div><label for="job_search">Job ID / Association Name</label><input id="job_search" name="job_search" list="job_search_suggestions" autocomplete="off" value="{{ filters.job_search if filters.mode == 'job' else '' }}" placeholder="Start typing Job ID, job name or association"><datalist id="job_search_suggestions"></datalist></div>
+    <div class="date-fields">
+      <div><label for="job_date_from">Work Date From</label><input type="date" id="job_date_from" name="date_from" value="{{ filters.date_from if filters.mode == 'job' else '' }}"></div>
+      <div><label for="job_date_to">Work Date To</label><input type="date" id="job_date_to" name="date_to" value="{{ filters.date_to if filters.mode == 'job' else '' }}"></div>
+    </div>
+    <div class="actions"><button type="submit">Search Jobs</button><a class="button reset" href="{{ url_for('jobtime.timesheet_report', mode='job') }}">Reset</a></div>
+  </form>
+  <form method="get" action="{{ url_for('jobtime.timesheet_report') }}" class="search-card">
+    <input type="hidden" name="mode" value="team">
+    <h3>Search by Team Member</h3>
+    <div>
+      <label for="team_member">Team Member Name</label>
+      <select id="team_member" name="team_member">
+        <option value="">All Team Members</option>
+        {% for person in team_members %}
+          <option value="{{ person[0] }}" {% if filters.mode == 'team' and filters.team_member|string == person[0]|string %}selected{% endif %}>
+            {{ person[1] }}
+          </option>
+        {% endfor %}
+      </select>
+      <small style="display:block;color:#64748b;margin-top:6px;">Open the dropdown to view all active team members. Select one name to view that person's timesheet.</small>
+    </div>
+    <div class="date-fields">
+      <div><label for="team_date_from">Work Date From</label><input type="date" id="team_date_from" name="date_from" value="{{ filters.date_from if filters.mode == 'team' else '' }}"></div>
+      <div><label for="team_date_to">Work Date To</label><input type="date" id="team_date_to" name="date_to" value="{{ filters.date_to if filters.mode == 'team' else '' }}"></div>
+    </div>
+    <div class="actions"><button type="submit">Search Team Member</button><a class="button reset" href="{{ url_for('jobtime.timesheet_report', mode='team') }}">Reset</a></div>
+  </form>
+</div>
+</section>
+
+<section class="panel">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+<h3 style="margin:0">Timesheet Overview</h3>
+<a class="button" style="background:#18734b" href="{{ url_for('jobtime.timesheet_report', mode=filters.mode, job_search=filters.job_search, team_member=filters.team_member, date_from=filters.date_from, date_to=filters.date_to, export='xlsx') }}">Download Excel</a>
+</div>
+<div class="kpis">
+<div class="kpi"><span>Time Entries</span><strong>{{ totals[0] or 0 }}</strong></div>
+<div class="kpi"><span>Total Hours</span><strong>{{ '%.2f'|format(totals[1] or 0) }}</strong></div>
+<div class="kpi"><span>Billable Hours</span><strong>{{ '%.2f'|format(totals[2] or 0) }}</strong></div>
+<div class="kpi"><span>Non-Billable Hours</span><strong>{{ '%.2f'|format(totals[3] or 0) }}</strong></div>
+<div class="kpi"><span>Other Hours</span><strong>{{ '%.2f'|format(totals[4] or 0) }}</strong></div>
+</div>
+</section>
+
+
+<section class="panel">
+<h3>Timesheet Graphical Analysis</h3>
+<p class="muted">All charts reflect the selected Job / Association or Team Member search and date range.</p>
+<div class="chart-grid">
+  <div class="chart-card">
+    <h4>Billable / Non-Billable / Other Hours</h4>
+    <p class="chart-note">Share of total recorded hours</p>
+    {% if totals[1] %}
+    <div class="donut-layout">
+      <div class="donut" role="img" aria-label="Billable hours {{ '%.2f'|format(totals[2] or 0) }}, non-billable hours {{ '%.2f'|format(totals[3] or 0) }}">
+        <div class="donut-center"><strong>{{ '%.1f'|format(billable_pct) }}%</strong><span>Billable</span></div>
+      </div>
+      <div class="legend">
+        <div class="legend-row"><span class="swatch blue"></span><span>Billable: <strong>{{ '%.2f'|format(totals[2] or 0) }} hrs</strong></span></div>
+        <div class="legend-row"><span class="swatch amber"></span><span>Non-billable: <strong>{{ '%.2f'|format(totals[3] or 0) }} hrs</strong></span></div>
+        <div class="legend-row"><span class="swatch slate"></span><span>Other: <strong>{{ '%.2f'|format(totals[4] or 0) }} hrs</strong></span></div>
+        <div class="legend-row"><span class="swatch"></span><span>Total: <strong>{{ '%.2f'|format(totals[1] or 0) }} hrs</strong></span></div>
+      </div>
+    </div>
+    {% else %}<div class="chart-empty">No hours available for charting.</div>{% endif %}
+  </div>
+
+  <div class="chart-card">
+    <h4>Team Member Utilisation</h4>
+    <p class="chart-note">Select any bar to view that team member’s detailed timesheet.</p>
+    {% if employee_chart %}
+    {% set max_employee = employee_chart|map(attribute=2)|max %}
+    <div class="chart-list">
+    {% for r in employee_chart %}
+      <a class="chart-link" href="{{ url_for('jobtime.timesheet_report', mode='team', team_member=r[0], date_from=filters.date_from, date_to=filters.date_to) }}#timesheet-details" title="View {{ r[1] }} timesheet details">
+      <div class="chart-row">
+        <div class="chart-label">{{ r[1] }}</div>
+        <div class="bar-track">
+          <div class="bar-billable" style="width:{{ (r[3] / max_employee * 100) if max_employee else 0 }}%"></div>
+          <div class="bar-nonbillable" style="width:{{ (r[4] / max_employee * 100) if max_employee else 0 }}%"></div>
+          <div style="height:100%;background:#94a3b8;width:{{ (r[5] / max_employee * 100) if max_employee else 0 }}%"></div>
+        </div>
+        <div class="chart-value">{{ '%.2f'|format(r[2]) }} h</div>
+      </div></a>
+    {% endfor %}
+    </div>
+    <div class="legend" style="margin-top:14px;flex-direction:row;flex-wrap:wrap">
+      <span class="legend-row"><span class="swatch blue"></span>Billable</span>
+      <span class="legend-row"><span class="swatch amber"></span>Non-billable</span>
+      <span class="legend-row"><span class="swatch slate"></span>Other</span>
+    </div>
+    {% else %}<div class="chart-empty">No team member hours found.</div>{% endif %}
+  </div>
+
+  <div class="chart-card">
+    <h4>Top Jobs / Associations by Hours</h4>
+    <p class="chart-note">Select any bar to view the job’s detailed time entries.</p>
+    {% if job_chart %}
+    {% set max_job = job_chart|map(attribute=3)|max %}
+    <div class="chart-list">
+    {% for r in job_chart %}
+      {% if r[0] != '—' %}
+      <a class="chart-link" href="{{ url_for('jobtime.timesheet_report', mode='job', job_search=r[0], date_from=filters.date_from, date_to=filters.date_to) }}#timesheet-details" title="View {{ r[0] }} job details">
+      {% endif %}
+      <div class="chart-row">
+        <div class="chart-label" title="{{ r[0] }} – {{ r[1] }}">{{ r[0] }} · {{ r[1] }}</div>
+        <div class="activity-track"><div class="activity-fill" style="width:{{ (r[3] / max_job * 100) if max_job else 0 }}%"></div></div>
+        <div class="chart-value">{{ '%.2f'|format(r[3]) }} h</div>
+      </div>
+      {% if r[0] != '—' %}</a>{% endif %}
+    {% endfor %}
+    </div>
+    {% else %}<div class="chart-empty">No job hours found.</div>{% endif %}
+  </div>
+
+  <div class="chart-card">
+    <h4>Hours by Activity / Stage</h4>
+    <p class="chart-note">Select any bar to view entries for that activity.</p>
+    {% if activity_chart %}
+    {% set max_activity = activity_chart|map(attribute=1)|max %}
+    <div class="chart-list">
+    {% for r in activity_chart %}
+      <a class="chart-link" href="{{ url_for('jobtime.timesheet_report', mode=filters.mode, job_search=filters.job_search, team_member=filters.team_member, date_from=filters.date_from, date_to=filters.date_to, activity_search=r[0]) }}#timesheet-details" title="View {{ r[0] }} entries">
+      <div class="chart-row">
+        <div class="chart-label">{{ r[0] }}</div>
+        <div class="activity-track"><div class="activity-fill" style="width:{{ (r[1] / max_activity * 100) if max_activity else 0 }}%"></div></div>
+        <div class="chart-value">{{ '%.2f'|format(r[1]) }} h</div>
+      </div></a>
+    {% endfor %}
+    </div>
+    {% else %}<div class="chart-empty">No activity hours found.</div>{% endif %}
+  </div>
+
+  <div class="chart-card" style="grid-column:1/-1">
+    <h4>Daily Billable vs Non-Billable Trend</h4>
+    <p class="chart-note">Daily hours over the latest 30 work dates matching the selected filters</p>
+    {% if trend_chart %}
+    {% set ns = namespace(max_total=0) %}
+    {% for r in trend_chart %}{% if (r[1] + r[2] + r[3]) > ns.max_total %}{% set ns.max_total = r[1] + r[2] + r[3] %}{% endif %}{% endfor %}
+    <div class="trend-chart">
+    {% for r in trend_chart %}
+      {% set bill_h = (r[1] / ns.max_total * 100) if ns.max_total else 0 %}
+      {% set non_h = (r[2] / ns.max_total * 100) if ns.max_total else 0 %}
+      {% set other_h = (r[3] / ns.max_total * 100) if ns.max_total else 0 %}
+      <div class="trend-col" title="{{ r[0].strftime('%m/%d/%Y') }}: Billable {{ '%.2f'|format(r[1]) }} hrs; Non-billable {{ '%.2f'|format(r[2]) }} hrs; Other {{ '%.2f'|format(r[3]) }} hrs">
+        <div class="trend-stack" style="height:{{ bill_h + non_h + other_h }}%">
+          <div style="background:#94a3b8;height:{{ (other_h / (bill_h + non_h + other_h) * 100) if (bill_h + non_h + other_h) else 0 }}%"></div>
+          <div class="trend-nonbillable" style="height:{{ (non_h / (bill_h + non_h + other_h) * 100) if (bill_h + non_h + other_h) else 0 }}%"></div>
+          <div class="trend-billable" style="height:{{ (bill_h / (bill_h + non_h + other_h) * 100) if (bill_h + non_h + other_h) else 0 }}%"></div>
+        </div>
+        <span class="trend-date">{{ r[0].strftime('%m/%d/%Y') }}</span>
+      </div>
+    {% endfor %}
+    </div>
+    <div class="legend" style="margin-top:14px;flex-direction:row;flex-wrap:wrap">
+      <span class="legend-row"><span class="swatch blue"></span>Billable</span>
+      <span class="legend-row"><span class="swatch amber"></span>Non-billable</span>
+      <span class="legend-row"><span class="swatch slate"></span>Other</span>
+    </div>
+    {% else %}<div class="chart-empty">No date-wise hours found.</div>{% endif %}
+  </div>
+</div>
+</section>
+
+<section class="panel">
+<h3>Job-wise and Team Member-wise Summary</h3>
+<p class="muted">One row per job or internal/leave activity and team member. Internal/Leave entries are grouped by activity so holiday and leave details remain identifiable.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Job ID</th><th>Contact Name</th><th>Association</th><th>Entry Type</th><th>Activity</th><th>Team Member</th><th class="num">Entries</th><th class="num">Total Hours</th><th class="num">Billable Hours</th><th class="num">Non-Billable Hours</th></tr></thead>
+<tbody>
+{% for r in summary_rows %}<tr>
+<td>{{ r[0] }}</td><td>{{ r[2] }}</td><td>{{ r[1] }}</td><td>{{ r[9] }}</td><td>{{ r[10] }}</td><td>{{ r[4] }}</td>
+<td class="num">{{ r[5] }}</td><td class="num">{{ '%.2f'|format(r[6] or 0) }}</td>
+<td class="num">{{ '%.2f'|format(r[7] or 0) }}</td><td class="num">{{ '%.2f'|format(r[8] or 0) }}</td>
+</tr>{% else %}<tr><td colspan="10" class="empty">No timesheet summary found for the selected filters.</td></tr>{% endfor %}
+</tbody></table></div>
+</section>
+
+<section class="panel" id="timesheet-details">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+<h3 style="margin:0">Detailed Timesheet Entries</h3>
+{% if filters.mode == 'team' and filters.team_member or filters.mode == 'job' and filters.job_search or filters.activity_search %}<a class="button reset" href="{{ url_for('jobtime.timesheet_report') }}">Back to Timesheet Report</a>{% endif %}
+</div>
+<p class="muted">Individual job and internal/leave records, including entry type, date, team member, activity, description and hours. Maximum 2,000 detail rows are displayed per search.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Work Date</th><th>Entry Type</th><th>Job ID</th><th>Contact Name</th><th>Association</th><th>Team Member</th><th>Activity / Stage</th><th>Description</th><th class="num">Hours</th><th>Billing Type</th><th>Billable</th></tr></thead>
+<tbody>
+{% for r in detail_rows %}<tr>
+<td>{{ r[0].strftime('%m/%d/%Y') if r[0] else '' }}</td><td>{{ r[5] }}</td><td>{{ r[1] }}</td><td>{{ r[3] }}</td><td>{{ r[2] }}</td><td>{{ r[4] }}</td>
+<td>{{ r[6] }}</td><td>{{ r[7] }}</td><td class="num">{{ '%.2f'|format(r[8] or 0) }}</td><td>{{ r[9] }}</td><td>{{ 'Yes' if r[10] else 'No' }}</td>
+</tr>{% else %}<tr><td colspan="11" class="empty">No detailed time entries found for the selected filters.</td></tr>{% endfor %}
+</tbody></table></div>
+</section>
+</main>
+
+<script>
+(function () {
+  const endpoint = {{ url_for('jobtime.timesheet_suggestions')|tojson }};
+  async function attachSuggestions(inputId, listId, kind) {
+    const input = document.getElementById(inputId);
+    const list = document.getElementById(listId);
+    if (!input || !list) return;
+    let activeRequest = 0;
+    input.addEventListener('input', async function () {
+      const query = input.value.trim();
+      const requestId = ++activeRequest;
+      list.replaceChildren();
+      if (query.length < 1) return;
+      try {
+        const response = await fetch(endpoint + '?kind=' + encodeURIComponent(kind) + '&q=' + encodeURIComponent(query), {
+          headers: {'Accept': 'application/json'},
+          credentials: 'same-origin'
+        });
+        if (!response.ok) return;
+        const payload = await response.json();
+        if (requestId !== activeRequest) return;
+        (payload.suggestions || []).forEach(function (value) {
+          const option = document.createElement('option');
+          option.value = value;
+          list.appendChild(option);
+        });
+      } catch (error) {
+        // Search form remains usable if live suggestions are temporarily unavailable.
+      }
+    });
+  }
+  attachSuggestions('job_search', 'job_search_suggestions', 'job');
+  attachSuggestions('team_member', 'team_member_list', 'team');
+})();
+</script>
+
+</body>
+</html>

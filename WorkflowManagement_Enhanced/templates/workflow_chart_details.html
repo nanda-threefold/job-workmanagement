@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ title }}</title>
+<style>body{margin:0;background:#f3f6fa;color:#24364b;font:14px Arial,sans-serif}.page{max-width:1450px;margin:24px auto;padding:0 18px}.card{background:#fff;padding:22px;border-radius:12px;border:1px solid #e0e8f1;margin-bottom:18px}h1{color:#173b67;margin:0 0 10px}.muted{color:#64748b;line-height:1.5}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:900px}th{background:#173b67;color:#fff;text-align:left}td,th{padding:11px;border-bottom:1px solid #dce4ee}tbody tr:hover{background:#edf4fb}a.btn{display:inline-block;background:#173b67;color:#fff;text-decoration:none;padding:10px 15px;border-radius:7px;font-weight:bold}</style></head><body>
+{% include "_shared_app_chrome.html" %}<main class="page"><section class="card"><h1>{{ title }}</h1>
+<p class="muted">{% if chart == 'completion_month' %}One row per completed workflow stage. The number of rows should reconcile to the selected monthly chart total; a job may appear more than once when multiple stages were completed in that month.{% else %}Detailed records behind the selected Workstream graph. Hover over a row to view its job, status, stage, fee and recorded-hour summary.{% endif %}</p>
+<p><strong>Selected:</strong> {{ stage or status or engagement or month or 'All matching records' }}{% if stage_status %} · {{ stage_status }}{% endif %}</p><a class="btn" href="{{ url_for('jobtime.reports') }}">Back to Workflow</a></section>
+<section class="card"><div class="table-wrap"><table><thead><tr>
+{% if chart == 'completion_month' %}
+<th>Job ID</th><th>Job Name</th><th>Completed Stage</th><th>Completion Date</th><th>Engagement</th><th>Year End</th><th>Current Stage</th><th>Overall Status</th><th>Management Company</th><th>Fees (USD)</th><th>Total Hours</th>
+{% else %}
+<th>Job ID</th><th>Job Name</th><th>Engagement</th><th>Year End</th><th>Current Stage</th><th>Overall Status</th>{% if chart == 'stage_status' %}<th>{{ stage }} Status</th>{% endif %}<th>Management Company</th><th>Fees (USD)</th><th>Total Hours</th>{% if chart == 'role_hours' %}<th>Employee</th><th>Activity</th>{% endif %}
+{% endif %}
+</tr></thead><tbody>
+{% for r in rows %}
+{% if chart == 'completion_month' %}
+<tr title="Job: {{ r[1] }} | Completed stage: {{ r[2] }} | Completion date: {{ r[3] }}">
+<td>{{ r[0] }}</td><td>{{ r[1] }}</td><td><strong>{{ r[2] }}</strong></td><td>{{ r[3]|date_us }}</td><td>{{ r[4] }}</td><td>{{ r[5]|date_us }}</td><td>{{ r[6] }}</td><td>{{ r[7] }}</td><td>{{ r[8] }}</td><td>${{ '%.2f'|format(r[9] or 0) }}</td><td>{{ '%.2f'|format(r[10] or 0) }}</td>
+</tr>
+{% else %}
+<tr title="Job: {{ r[1] }} | Stage: {{ r[4] }} | Status: {{ r[5] }} | Fees: ${{ '%.2f'|format(r[7] or 0) }} | Hours: {{ '%.2f'|format(r[8] or 0) }}">
+<td>{{ r[0] }}</td><td>{{ r[1] }}</td><td>{{ r[2] }}</td><td>{{ r[3]|date_us }}</td><td>{{ r[4] }}</td><td>{{ r[5] }}</td>{% if chart == 'stage_status' %}<td><strong>{{ r[9] }}</strong></td>{% endif %}<td>{{ r[6] }}</td><td>${{ '%.2f'|format(r[7] or 0) }}</td><td>{{ '%.2f'|format(r[8] or 0) }}</td>{% if chart == 'role_hours' %}<td>{{ r[9] }}</td><td>{{ r[10] }}</td>{% endif %}</tr>
+{% endif %}
+{% else %}<tr><td colspan="{{ 11 if chart == 'completion_month' else (11 if chart == 'role_hours' else (10 if chart == 'stage_status' else 9)) }}">No matching stage-completion records found.</td></tr>{% endfor %}</tbody></table></div></section></main></body></html>
